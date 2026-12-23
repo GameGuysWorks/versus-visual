@@ -20,7 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 画を確かめる：`py app/main.py --shots c3 --at 4,12,20`、`--still vs_low,vs_viz --chapter c6`（`build/shots/`。Pillow があれば `-sheet.png` に並べる）。直したら必ず写真を見る。
 - 組んで読ませるだけ：`py app/build.py --check`（約 5 秒。ZScript の誤りの行が出る）。
 - 渡す前：`py tools/check.py`（約 20 秒。UZDoom の窓が一度出る）。
-- 渡す zip：`py tools/pack.py`。`runtime/` を集め直すのは `py tools/runtime.py collect`（元の作り手の機械で）。
+- 渡す zip：`py tools/pack.py`（`build/pack/`）。GitHub のリリースに上げるのは `--release`（人に聞いてから。push 済みのコミットだけ）。リリースから `runtime/` を取るのは `py tools/runtime.py fetch`。`runtime/` を集め直すのは `py tools/runtime.py collect`（元の作り手の機械で）。
 - 同じポート（8795、UDP 9095・9096）を使うので、2 つ同時に動かさない。動かすなら `--port`・`--uz-port`。
 
 ## 仕組み

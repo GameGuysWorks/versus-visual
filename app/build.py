@@ -62,7 +62,7 @@ def generated():
 
 def build(out=PK3):
     if not os.path.isfile(os.path.join(RT, "base.pk3")):
-        raise RuntimeError("runtime/ がない：受け取った zip を py tools/runtime.py unpack <zip> で取り出す")
+        raise RuntimeError("runtime/ がない：py tools/runtime.py fetch で落とす")
     new = {}
     for d, _ds, fs in os.walk(MOD):
         for f in sorted(fs):

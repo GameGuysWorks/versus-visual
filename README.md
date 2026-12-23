@@ -14,7 +14,8 @@
 要るもの：Windows 10・11（64 bit）、Vulkan の動く GPU、Python 3.10 以上。あると良いもの：numpy（音の球の形と模様を直すとき）、
 Pillow（写真を 1 枚に並べる）、ffmpeg（映像を録る）。
 
-1. 受け取った zip を解く。GitHub から取った人は、別に受け取った zip から組んだものを取り出す：`py tools/runtime.py unpack 受け取った.zip`
+1. [**versus-visual.zip を落とす**](https://github.com/GameGuysWorks/versus-visual/releases/latest/download/versus-visual.zip)（約 57 MB。いつもいちばん新しい版）。解く。
+   git で取った人は、代わりにそのフォルダで `py tools/runtime.py fetch`（同じ zip から、組んだものだけを取り出す）。
 2. `start.bat` を開く。UZDoom の窓とブラウザの操作盤（http://127.0.0.1:8795/）が出て、1 章から始まる。
 3. 章のボタンで好きな章へ。カメラの 8 つの枠、fc85 の画、基板を叩くボタン、つまみは、本番の VJ の卓と同じもの。
 
@@ -85,6 +86,7 @@ git を使う人：枝を切ってコミットし、push かプルリクエス�
 
 | 様子 | 手 |
 |---|---|
+| 「Windows によって PC が保護されました」と出る | 署名のない個人の作ったものなので出る。zip を解く前に、zip の「プロパティ」で「許可する」を付けると出なくなる |
 | UZDoom の窓が出ない | `build/log-visual.txt` の終わりを見る。Visual C++ の再頒布可能パッケージ（x64）が要る |
 | 「ポートを開けない」 | もう 1 つ動いている。前の黒い窓を閉じる |
 | 画がカクつく | UZDoom の窓を小さくする。ほかの重いアプリを閉じる |
