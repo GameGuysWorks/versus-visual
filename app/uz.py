@@ -116,9 +116,11 @@ class Uz:
              "-noautoload", "+map", "FC85VS", "-fc85seats", "2", "-fc85boot", r("fc85", "boot.bin"), "-fc85char", r("fc85", "char.bin"),
              "-fc85cart", r("fc85", "versus.bin")]
         a += sets(PLAIN) + sets(LOW) + sets(LOOK)
-        a += ["+set", "fc85_cues", B.CUES, "+set", "fc85_state_dir", os.path.join(OUT, "states"), "+set", "fc85_media_dir", OUT,
-              "+set", "fc85_aux_cart", r("fc85", "perform.bin"), "+set", "fc85_seq_file", r("fc85", "mix.seq"), "+set", "fc85_duo", "1",
-              "+set", "screenshot_dir", os.path.join(OUT, "shots"), "+set", "fc85_standby", "1" if standby else "0",
+        # +set の値は、空白の所で切れる。解いた場所の道に空白があってもよいように、build/ からの相対の道で渡す
+        rel = lambda p: os.path.relpath(p, OUT).replace(os.sep, "/")  # noqa: E731
+        a += ["+set", "fc85_cues", rel(B.CUES), "+set", "fc85_state_dir", "states", "+set", "fc85_media_dir", ".",
+              "+set", "fc85_aux_cart", rel(r("fc85", "perform.bin")), "+set", "fc85_seq_file", rel(r("fc85", "mix.seq")), "+set", "fc85_duo", "1",
+              "+set", "fc85_standby", "1" if standby else "0",
               "+set", "fc85_osc_port", str(self.port), "+set", "fc85_osc_out", f"127.0.0.1:{self.port + 1}",
               "+set", "fc85_volume", f"{self.volume:.3f}", "+set", "win_w", "1280", "+set", "win_h", "720",
               "+bind", "enter", "fc85do start", "+bind", "end", "fc85do finish", "+logfile", "visual", *extra]
