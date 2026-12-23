@@ -1,7 +1,7 @@
 {
  "project": "visual",
  "base": {
-  "ingame-emulation": "b053bcb7db840bdc65266511e799c08016e603c5"
+  "ingame-emulation": "bbdfc1797d1432173efda62698d71deb03a07a41"
  },
  "note": "写したファイルの元の版（ingame-emulation の tools/split.py が書く。手で直さない）",
  "files": {
