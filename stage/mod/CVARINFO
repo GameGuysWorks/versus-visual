@@ -1,0 +1,26 @@
+// 上演の仕掛け（mod/zscript/fc85_handler.zs）
+user noarchive bool fc85_cueinfo = false;   // 画面の隅に場面・手順・カメラを出す（稽古のため）
+nosave string fc85_cues = "";     // 台本の道（空なら pk3 の fc85cues.txt）。uzdoom.py が渡す
+// 段取りのカメラの動き方（2026-12-10、ユーザー「画質は DOOM だけど、カメラワークが今っぽすぎる」）[P]。
+// 0 = 滑らか（Godot と同じ段取りを、Catmull-Rom・緩め・手持ちの揺れで、描く速さに補間して動かす）
+// 1 = DOOM の文法（1993 年のプレイヤーが動ける範囲）：tic（35 Hz）ごとに動かして補間しない、目の高さは段取りの始めの鍵で一定、
+//     水平に見る（仰角 0）、傾けない、鍵の間をまっすぐ同じ速さで進む、1 tic に回る角度に上限（fc85_cam_turn）、
+//     手持ちの揺れの代わりに歩く上下（fc85_cam_bob。DOOM の bob と同じ 20 tic の周期）
+// 2 = 1 と同じで、仰角だけ段取りの始めの鍵の値に止める（見下ろす絵を残す）
+// uzdoom.py の粗い画（look 240 など）は 1 と cl_capfps 1 を渡す
+nosave noarchive int fc85_cam_doom = 0;
+nosave noarchive float fc85_cam_turn = 3.5;   // 1 tic に回る角度の上限（度。DOOM のキーの遅い回り 640 ≒ 3.5°）
+nosave noarchive float fc85_cam_bob = 2.0;    // 歩く上下の振れ（マップの単位。歩く速さ 1.3 m/s で、この振れ）
+nosave noarchive float fc85_fov_scale = 1.0;  // 設定に書かない。段取りのカメラの fov の tan に掛ける。台本の fov は 16:9 の横の画角から引いた値なので、
+                                    // 4:3 の画面で同じ横の画角にするなら 4/3（Godot のモニタに貼る UZDoom。godot.py が渡す）
+// 章の流れ（台本の flow の chapter）の通し稽古・録画：どの章も、目安の長さで自ら次の章へ移る（台本の auto と同じ。DR-023 [P]）
+nosave noarchive bool fc85_chap_auto = false;
+// 上演の始め方（DR-037 [P]）：マップを読んだ後、2 台を動かし続ける稽古の形でなく、電源を切って開演を待つ（台本の場面 standby）。
+// 演者の卓の ▶ の長押し（手順 go）で起動の画面から始まる。包みの start.bat が 1 にする
+nosave noarchive bool fc85_standby = false;
+// VJ の卓が Launch Control 3 の DAW モードの便り（ボタンは押すと 127・離すと 0、つまみは相対の CC 77〜92）を送るとみなす。
+// LED の口が開いていなくても（卓の代わり desksim.py で試すとき）
+nosave noarchive bool fc85_vj_daw = false;
+// 外のシーケンサ（midi-seqgen の live.py の SNN）が演者の fc85（席 4）を鳴らす：章の流れの seq（舞台の曲の表）を飛ばす。
+// uzdoom.py run --snn と包みの start-snn.bat が 1 にする（DR-025）
+nosave noarchive bool fc85_seq_ext = false;

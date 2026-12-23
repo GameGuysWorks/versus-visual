@@ -1,0 +1,8 @@
+// 対戦の舞台（FC85VS）の人物の音。Freedoom の IWAD の音（BSD-3-Clause）に名前を付けたもの [P]
+// （mod/zscript/fc85_versus.zs の FC85VsPlayer）
+fc85vs/panic	dsplpain	// 崩された：痛がる声
+fc85vs/hit	dspunch		// 卓を叩く
+// 上演の始めの物の音（trials/uzdoom/show_sfx.py がコードで作る。DR-037）
+show/crton	sounds/show/crt_on.wav	// モニタの電源を入れる
+show/cart	sounds/show/cart.wav	// カートリッジを差し込む
+fc85vs/miss	dsnoway		// 直すのを外した：うめき

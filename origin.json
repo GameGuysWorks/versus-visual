@@ -1,0 +1,939 @@
+{
+ "project": "visual",
+ "base": {
+  "ingame-emulation": "b053bcb7db840bdc65266511e799c08016e603c5"
+ },
+ "note": "写したファイルの元の版（ingame-emulation の tools/split.py が書く。手で直さない）",
+ "files": {
+  "app/wincap.py": {
+   "repo": "ingame-emulation",
+   "src": "tools/previz/wincap.py",
+   "sha256": "e9935e52400cd7bdfa25ebf9ef6e5b73aed5406f0b3047ceedc711274b1af79b"
+  },
+  "art/props.py": {
+   "repo": "ingame-emulation",
+   "src": "art/props.py",
+   "sha256": "d7e5f7e5b0d65e8c75b5a7b2fe7918c3cc8694c564f9a62c456e4c162bdc596b"
+  },
+  "stage/map/stage.py": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/stage.py",
+   "sha256": "c1c56e58838f7b0e1a0dfeb0894c27d00e27a24c13d30533e633960f9469fb8d"
+  },
+  "stage/map/versus_map.py": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/versus_map.py",
+   "sha256": "82152ce7af1c133db0a4c277dd6a5d6715d66ff34eecf62135f9180a214ad08a"
+  },
+  "stage/map/viz_models.py": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/viz_models.py",
+   "sha256": "d348b231b826dcfe8b16e2024eeec9802aefc73bd9e3490e14ac4665c3ef3605"
+  },
+  "stage/mod/CVARINFO": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/CVARINFO",
+   "sha256": "6b91a0b19460920dc6476e2fe6d16e34572e9356d1c3933cfceeeae4766a8041"
+  },
+  "stage/mod/GLDEFS.txt": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/GLDEFS.txt",
+   "sha256": "9695f7f1cf556475ed846a804f5fa23a9dad8e23bc49de41af3b36432c32b70f"
+  },
+  "stage/mod/KEYCONF": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/KEYCONF",
+   "sha256": "9f89df07877a4e1927971be37d3c43718661d0f13886c0bfdecf6e1a17bcf3a2"
+  },
+  "stage/mod/MAPINFO.txt": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/MAPINFO.txt",
+   "sha256": "88fa8b601eb01475d2a736adc493e7ad3fec62947dcab19e85d9ab343b0430df"
+  },
+  "stage/mod/MODELDEF.txt": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/MODELDEF.txt",
+   "sha256": "41c6868c38d890559d08d56b1d9b16515989bf9ec91990d1dcbcc7de88f6865f"
+  },
+  "stage/mod/SNDINFO.txt": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/SNDINFO.txt",
+   "sha256": "8c10919d2f561773c2abb5b8b9db938ad62073c6938615bab12093dffec0b7e9"
+  },
+  "stage/mod/fc85cues-vs.txt": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/fc85cues-vs.txt",
+   "sha256": "14264f3d844f53abaf523e922d0b4221620545dfa79d57f0448a31278719ea46"
+  },
+  "stage/mod/fc85cues.txt": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/fc85cues.txt",
+   "sha256": "bd891cbdff747ffbec7c0e638f56f7b9ca5617fec439aee8902d8c77322854f4"
+  },
+  "stage/mod/flats/FBCALC.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBCALC.png",
+   "sha256": "6eafa4dd7fd1ad1ca40a686a045e3ac462ea73ae6bdec459d99cdfaf0c61392f"
+  },
+  "stage/mod/flats/FBCONC.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBCONC.png",
+   "sha256": "ac7d177c86db227813f851adb77e3fcf036d52e17769b2fce7afccfe818c0b3b"
+  },
+  "stage/mod/flats/FBDECK.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBDECK.png",
+   "sha256": "a12d4e97cfa80a0fc21d5990e1a40a0dff1436e9a3591ffd7eeb106a1540c57d"
+  },
+  "stage/mod/flats/FBFALU.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBFALU.png",
+   "sha256": "0a3490a262170d70126212dda15c2f0a656983158b3767ddce68b15e73257a2a"
+  },
+  "stage/mod/flats/FBFSTL.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBFSTL.png",
+   "sha256": "bb8c1a477ff211743d1b06b9a7a25eb3d6ec77bd1a434847cd635428c1b49677"
+  },
+  "stage/mod/flats/FBFSTPT.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBFSTPT.png",
+   "sha256": "554c6493f9fd0386623cee2b646a7037a8cba610b4527df85cc82c05d167a8c7"
+  },
+  "stage/mod/flats/FBFWBRD.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBFWBRD.png",
+   "sha256": "944b5a96208841ee811f8aa95b8e7b8721b8227a72bcf747a15937f1625199d6"
+  },
+  "stage/mod/flats/FBGROUN.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBGROUN.png",
+   "sha256": "fff8a3af2d0be1b5a4f44f80393ebad73c0e3a57c714e5ff3f18989e72ec3688"
+  },
+  "stage/mod/flats/FBLF1X.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLF1X.png",
+   "sha256": "e90b94305f953edb5414124d323b5871c50ed14a067012cc382ed5813b3cd473"
+  },
+  "stage/mod/flats/FBLF1Y.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLF1Y.png",
+   "sha256": "b1b4360411507d81016002efbfe3ac0b9023c2a311d3be16b193ba105cd515d6"
+  },
+  "stage/mod/flats/FBLF2X.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLF2X.png",
+   "sha256": "24094e70a2d03c52f32c2deae057021445cb9df062039fbd50aa272068cf71a4"
+  },
+  "stage/mod/flats/FBLF2Y.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLF2Y.png",
+   "sha256": "10cd9c446dc330d5c672a86b12804f2b5f7cf6423f23610f0d31284e962f0e75"
+  },
+  "stage/mod/flats/FBLHG.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLHG.png",
+   "sha256": "0c2ed5b8a8d21f425de94e85d98dbb51002a1063cbe09db29b1d78c64b8050e5"
+  },
+  "stage/mod/flats/FBLR1X.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLR1X.png",
+   "sha256": "65dcd5dccad2f4c2d406cddb5b7a458c178ae057acfbc4ce45f3151557d30189"
+  },
+  "stage/mod/flats/FBLR1Y.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLR1Y.png",
+   "sha256": "75be814c8a3d6c85a5d6e175456bcdad2c8ca50ffc7f832cbe6bb6e670ac2b82"
+  },
+  "stage/mod/flats/FBLR2X.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLR2X.png",
+   "sha256": "9e9fc92b7e02d02f0e1ceec6776ed6194c58fd53f1f57d1039b30514e975ea2f"
+  },
+  "stage/mod/flats/FBLR2Y.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBLR2Y.png",
+   "sha256": "1293234f8e51525394fa3169134ec8d41bc7b0bcab166b17fc94a902311ec4e4"
+  },
+  "stage/mod/flats/FBPAINT.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBPAINT.png",
+   "sha256": "365c475436e4b24c0ce5a3319c628d0d4d80ce07d47b6c111a4b794a71a90078"
+  },
+  "stage/mod/flats/FBPTBEI.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBPTBEI.png",
+   "sha256": "a696d65a5ca3f4e25d8d6c9ed74f8b12200b94d12e2a0d4666e8f2dee1edee5b"
+  },
+  "stage/mod/flats/FBPTGRN.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBPTGRN.png",
+   "sha256": "7d70a80eab8e364dac7939731ef936bf10b43a79161cbbf2755d34a46b5f3be1"
+  },
+  "stage/mod/flats/FBROCKW.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBROCKW.png",
+   "sha256": "458956876a4d663d8222d3b1687067c94fd391c3cc7b31a5a6490977489ca284"
+  },
+  "stage/mod/flats/FBSHEET.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBSHEET.png",
+   "sha256": "cc9029cf9b1cb8ad12364d40276b8f1c6a5d9734c15428f8e8a85d60734a1cc0"
+  },
+  "stage/mod/flats/FBSLAB.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBSLAB.png",
+   "sha256": "a2480d0085304d1fff1d70687d8bbf88183f3e971ec730adea79d62a79df76b6"
+  },
+  "stage/mod/flats/FBTERAZ.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBTERAZ.png",
+   "sha256": "1558fb2f486c863107efd88ac9066a61927b0d26373fff88ed33d2e777d2406e"
+  },
+  "stage/mod/flats/FBTILE.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FBTILE.png",
+   "sha256": "44808c05d0cfd3c7a81b31598cfec79912424252115c64bd9c3311853f54ec18"
+  },
+  "stage/mod/flats/FCLCEIL.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FCLCEIL.png",
+   "sha256": "1a969ff48d9d8594386394b885031182d70a8ce05fc093f6f8cb021c777d7545"
+  },
+  "stage/mod/flats/FCLFLOR.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FCLFLOR.png",
+   "sha256": "66528f77d2a9663f39a291a7ce943324988db443ecedca7f9d49dfd5a8a8475f"
+  },
+  "stage/mod/flats/FCLLITE.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/flats/FCLLITE.png",
+   "sha256": "3a6cf23b7d4fc8e0e0570d4ec466b506cc412f3838a74029bac3985b8cdd1f8a"
+  },
+  "stage/mod/models/ashtray/ashtray.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/ashtray/ashtray.obj",
+   "sha256": "05f41e23003c3e0a3d9f79263e1eae48a2d30c64e77af0b774aa73854a97455f"
+  },
+  "stage/mod/models/ashtray/ashtray.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/ashtray/ashtray.png",
+   "sha256": "044dd940038e62d51927905f5c546e9572c92e2cb2c1b3a2aa090c376cb0fb03"
+  },
+  "stage/mod/models/bench/bench.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/bench/bench.obj",
+   "sha256": "9f5970baa46fa3d582b84caf56a5219370dcff2d0e8ab5fd80b87e9db1ba0e04"
+  },
+  "stage/mod/models/bench/bench.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/bench/bench.png",
+   "sha256": "0135a48300dccfda9d2b4853086513f6d9885e88387518aabab56e6af3200238"
+  },
+  "stage/mod/models/binder/binder.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/binder/binder.obj",
+   "sha256": "f017388f11f4cce91790bee1b63dd7bac0a8ba80d32d3060a7875dd2dc07d945"
+  },
+  "stage/mod/models/binder/binder.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/binder/binder.png",
+   "sha256": "032cbb3519dac7485ffa2568ce6dff6b12a4a80e8184d360783088ee1e4407f6"
+  },
+  "stage/mod/models/bookshelf/bookshelf.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/bookshelf/bookshelf.obj",
+   "sha256": "cf03470ac1d19d242bab627c0552e04b1efff75e4bf0b6f968c9fbea1c9824b7"
+  },
+  "stage/mod/models/bookshelf/bookshelf.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/bookshelf/bookshelf.png",
+   "sha256": "c88a7dfb3bc696db6f166f23d49db6af352ba827bcfdb8fb78530bd56510f537"
+  },
+  "stage/mod/models/cabinet/cabinet.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cabinet/cabinet.obj",
+   "sha256": "0eb5261f159dff0ca4c43c724820612b8fc831c1747ade57334698d1eafe87ff"
+  },
+  "stage/mod/models/cabinet/cabinet.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cabinet/cabinet.png",
+   "sha256": "cf6f0788989166fc755ea51f75f11fd2a204f3bc16198f77104e097c7d67e5ed"
+  },
+  "stage/mod/models/calc/calc.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/calc/calc.obj",
+   "sha256": "33e8837a914be83b6072cdbe35be43969235b0427a0d29cf924480a4789c7900"
+  },
+  "stage/mod/models/calc/calc.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/calc/calc.png",
+   "sha256": "cdbd0c2a7c763db85bc1ef175c8a684484a8a994fe863b9be388dcfdbd4d3e4b"
+  },
+  "stage/mod/models/chair/chair.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/chair/chair.obj",
+   "sha256": "f1056062bacf6ba83b4e2b5c5bb4469cd0d28066b9df2444d6827bb1a20235bd"
+  },
+  "stage/mod/models/chair/chair.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/chair/chair.png",
+   "sha256": "e22389fbb4ac47b19c44d50f7a4aab3329ac38f07e8cd39ffae388d858202798"
+  },
+  "stage/mod/models/chamber/chamber.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/chamber/chamber.obj",
+   "sha256": "c0fdb180124a0c6acaab7c2a01284c3b96ef31fbc76ab060147d4e307b0b2ae9"
+  },
+  "stage/mod/models/chamber/chamber.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/chamber/chamber.png",
+   "sha256": "e2e91bba54d0f335259a180848def563d4216d6fe71dfcb24238e3c6295ba94a"
+  },
+  "stage/mod/models/cords_psu/cords_psu.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cords_psu/cords_psu.obj",
+   "sha256": "74773fe05544ce4ebce16f9f269cbbe1feed60b7d8f8e5ee64f2f4b33acf18fe"
+  },
+  "stage/mod/models/cords_psu/cords_psu.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cords_psu/cords_psu.png",
+   "sha256": "f6bcb67c1009bbb5af56cd9f09a0840f38dd386e3b72d0b40a54f787cc088671"
+  },
+  "stage/mod/models/cords_psu2/cords_psu2.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cords_psu2/cords_psu2.obj",
+   "sha256": "c1e2ab3886c4b167852b0d40c39326711628055fdea99078d472ed01a9d3b40b"
+  },
+  "stage/mod/models/cords_psu2/cords_psu2.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cords_psu2/cords_psu2.png",
+   "sha256": "3601fc89cb6e2b76072277e182d867e496e59718791a1a8526cdd7cb7b5957ec"
+  },
+  "stage/mod/models/cords_scope/cords_scope.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cords_scope/cords_scope.obj",
+   "sha256": "b958118b3afea9511a954caaf8ddd0b243090f0ec23b4d655e07363c72b8e987"
+  },
+  "stage/mod/models/cords_scope/cords_scope.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/cords_scope/cords_scope.png",
+   "sha256": "ffcddf08dcf98c2f23b6408207db93b5ee53b6ad6f357070796d70498fd0ff6a"
+  },
+  "stage/mod/models/desk/desk.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/desk/desk.obj",
+   "sha256": "3d1d10e74fd4a5e601ded433b234eaab1eee5d784d74025e4c93f37e746677c7"
+  },
+  "stage/mod/models/desk/desk.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/desk/desk.png",
+   "sha256": "2d5ee218684fa5722ddc54b1c308d5c6cc6683fef6458c5da7946997cf0c6b01"
+  },
+  "stage/mod/models/desk2/desk2.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/desk2/desk2.obj",
+   "sha256": "e6eb12f1aa81e7d2464b088fc3443e38cf73ebb59453f7d015157af9f099b1f1"
+  },
+  "stage/mod/models/desk2/desk2.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/desk2/desk2.png",
+   "sha256": "0770b24738ee42c136d2cc0f145a39b5cf71133d1b76c429a44b05eb1aa23f4f"
+  },
+  "stage/mod/models/devsys/devsys.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/devsys/devsys.obj",
+   "sha256": "46bde5a6541bdb61773542d92ed399f0b8139293397df00f983e6a87957d51ae"
+  },
+  "stage/mod/models/devsys/devsys.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/devsys/devsys.png",
+   "sha256": "97fd5dea19bbb0536604d5ec7c84e5c41ebc8be4823bfac1d6223c2f89701751"
+  },
+  "stage/mod/models/fc85/fc85.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/fc85/fc85.obj",
+   "sha256": "3778dcbf90d0c08a083e79a15c3b8d5464685aacd3c2eee64b2e419af8ef096f"
+  },
+  "stage/mod/models/fc85/fc85.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/fc85/fc85.png",
+   "sha256": "c2d649c2510df5141815af8fa1a59d1908f563cabaeec5ae7a4fa35885f1c059"
+  },
+  "stage/mod/models/ictube/ictube.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/ictube/ictube.obj",
+   "sha256": "4cf4f1cfa3137f60c848c9c17636c02519d68c1ec0f77d8e09a11e5696e2423a"
+  },
+  "stage/mod/models/ictube/ictube.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/ictube/ictube.png",
+   "sha256": "0b342a8991f1cd0accdc3895dcff03642893f2c65ab3dcf5e2d5e242d2cf7514"
+  },
+  "stage/mod/models/irack/irack.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/irack/irack.obj",
+   "sha256": "618f98512fc0f1566810f4b61442ac7385cbc55f72ef0ca3cb8dde2a73a79855"
+  },
+  "stage/mod/models/irack/irack.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/irack/irack.png",
+   "sha256": "3c0b753b6422564edb34283d061f5a2cfd228eed3aebb4e12ff5016ab8db63b5"
+  },
+  "stage/mod/models/iron/iron.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/iron/iron.obj",
+   "sha256": "3675c4c02fe99d1dd746caec64f1e4d91513571136fb08b21d3034e528099b41"
+  },
+  "stage/mod/models/iron/iron.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/iron/iron.png",
+   "sha256": "051e2fa1787d7165c803b9c18251da1e3153daee1b320cd9698adeccc32d07c2"
+  },
+  "stage/mod/models/logican/logican.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/logican/logican.obj",
+   "sha256": "ca573a105843af956e0cbe1285fb5fe50b30bf10b1400e40d9323ee3f0d5f128"
+  },
+  "stage/mod/models/logican/logican.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/logican/logican.png",
+   "sha256": "2db864b30afcc2bde7f078f407c2e08b38a4ceac22d1324c0425af951f791d6b"
+  },
+  "stage/mod/models/monitor/monitor.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/monitor/monitor.obj",
+   "sha256": "ddbaec6f1d251bd16d8261c599099034b4a6eb771782f6768d702bd991c6b1bb"
+  },
+  "stage/mod/models/monitor/monitor.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/monitor/monitor.png",
+   "sha256": "bea5771d16c0133fe3eead0dcc1bd6a6d366aa4f878cad520061ac67249f9b7b"
+  },
+  "stage/mod/models/pallet/pallet.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/pallet/pallet.obj",
+   "sha256": "dcf689a4077a7bfa7bf6617b882d0fc8041a5ff9c93dc8915044748dac9d5529"
+  },
+  "stage/mod/models/pallet/pallet.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/pallet/pallet.png",
+   "sha256": "8181ae2f8fec98717b4d06a5ba66074f917293cd81b8a40595eb4de4b3435c91"
+  },
+  "stage/mod/models/pallet_load/pallet_load.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/pallet_load/pallet_load.obj",
+   "sha256": "9272f6512d7af22c4754f6c17046a6ff47719335441e18fb10ed0aef1923799f"
+  },
+  "stage/mod/models/pallet_load/pallet_load.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/pallet_load/pallet_load.png",
+   "sha256": "52c56046340c0104bf6a220339d3c3dabd0aa9eb0e99c694511992c21ee9d8d1"
+  },
+  "stage/mod/models/papers/papers.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/papers/papers.obj",
+   "sha256": "6604c653e525d646272606efd649ac1a6739aa6c3a1b16caff67acfbae3aa773"
+  },
+  "stage/mod/models/papers/papers.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/papers/papers.png",
+   "sha256": "f479da2947d0c92e58f02e2b946949933d43b372e8e3bc73d706dc0a0957407d"
+  },
+  "stage/mod/models/partsbox/partsbox.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/partsbox/partsbox.obj",
+   "sha256": "013584730be284dc9c4d5323ffcff91a90dbe74065022e4214bbfae9f4aae1f7"
+  },
+  "stage/mod/models/partsbox/partsbox.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/partsbox/partsbox.png",
+   "sha256": "a87e2f8875c591242b295e71349d97710968a3f4b119c076703de05abb42574c"
+  },
+  "stage/mod/models/partscab/partscab.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/partscab/partscab.obj",
+   "sha256": "9d089aea66ff29505080b6b25394fbd6c05ead0991e7843f4f92417898150e7b"
+  },
+  "stage/mod/models/partscab/partscab.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/partscab/partscab.png",
+   "sha256": "c94f5f1c99b9de999f886b32554fbc47dc42ab6284aacf25767f970f517dfd15"
+  },
+  "stage/mod/models/pcb/pcb.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/pcb/pcb.obj",
+   "sha256": "85497fd718b01fe8b0f5e8ceae290a8a44f851b9f4b953566e077afe795503df"
+  },
+  "stage/mod/models/pcb/pcb.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/pcb/pcb.png",
+   "sha256": "af7fff5cde47229e995846ecdf573b241b09d41c1043fc95f8933fd1db2957d8"
+  },
+  "stage/mod/models/penstand/penstand.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/penstand/penstand.obj",
+   "sha256": "ab23d7e4dbedb177477234297d832b9b4607513cce61482ab63776d6de9da028"
+  },
+  "stage/mod/models/penstand/penstand.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/penstand/penstand.png",
+   "sha256": "8df77b5ca21b29608b61c3d38ef9a2c6c01afbd2dfb36b54642dbb9eb182cf05"
+  },
+  "stage/mod/models/phone/phone.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/phone/phone.obj",
+   "sha256": "547eba5dc62ab71f0d860ef74ca3398c7294b849aa9e3e79489f12a2ac7d4189"
+  },
+  "stage/mod/models/phone/phone.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/phone/phone.png",
+   "sha256": "bc5ba6f209ddb339a717e8a58ef422ec7251594e0342f9527c5296b683f5b687"
+  },
+  "stage/mod/models/projector/projector.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/projector/projector.obj",
+   "sha256": "b52c4db40524985c07165b065ee6dc68a1ac59260fef7542c6b98341bf2f3031"
+  },
+  "stage/mod/models/projector/projector.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/projector/projector.png",
+   "sha256": "45996692545f4e4ff39b30e09796c43560f8a35a909ff8b710cacb0d10d429ff"
+  },
+  "stage/mod/models/psu/psu.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/psu/psu.obj",
+   "sha256": "499d81d48b5a04e9f82d2256a8c59f160a07ccb6395da2b777a00de0b4562ae2"
+  },
+  "stage/mod/models/psu/psu.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/psu/psu.png",
+   "sha256": "733c31eaba99e40b4689022610611784df3992e01908f428ab162ab3d232fa53"
+  },
+  "stage/mod/models/rack_a/rack_a.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/rack_a/rack_a.obj",
+   "sha256": "a28d6412dc363b043abb52fd48575fe627f284fa6b42c20d3d50b7a3e9c4a206"
+  },
+  "stage/mod/models/rack_a/rack_a.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/rack_a/rack_a.png",
+   "sha256": "1a53d9907d35aec46cc545f86090b967225da4014e8f55786baf46c08fcdf140"
+  },
+  "stage/mod/models/rack_b/rack_b.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/rack_b/rack_b.obj",
+   "sha256": "4381702ba0a34eb65ba54f016356430b363c9bde785a8f134b6c1a71ee5e335c"
+  },
+  "stage/mod/models/rack_b/rack_b.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/rack_b/rack_b.png",
+   "sha256": "0dfa4e232db9cef8bdc93b27d59a699b8310eadc4dba76fd47e4703812dcca70"
+  },
+  "stage/mod/models/scope/scope.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/scope/scope.obj",
+   "sha256": "171116ffb4e637ffacbd5148a6c747a715374b423481e3beb5073f7656b3723a"
+  },
+  "stage/mod/models/scope/scope.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/scope/scope.png",
+   "sha256": "e2da503514f9a6290f4d0d33f49367f4a187029952bffa0690e2ec0fc13e7fc5"
+  },
+  "stage/mod/models/screen/screen.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/screen/screen.obj",
+   "sha256": "68cb200154bfd3d0b6f13dc13bdb2f4d3f8799b8b517e305e28a1c3d6a625511"
+  },
+  "stage/mod/models/screen/screen.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/screen/screen.png",
+   "sha256": "72888f4296d0ffa7c5b6bcfc676ab0c42f53849a98946c8d325ad6c4c5bb08dd"
+  },
+  "stage/mod/models/tester/tester.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/tester/tester.obj",
+   "sha256": "0e428fd318deb083034e88f45f33a4a7a678f21fb419c09ae5a9ac3e0fdde6ca"
+  },
+  "stage/mod/models/tester/tester.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/tester/tester.png",
+   "sha256": "40542c334c1d3876014615a53bbc022827e0a20d0251ae4f8f52b6a7ddc4bb5b"
+  },
+  "stage/mod/models/yunomi/yunomi.obj": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/yunomi/yunomi.obj",
+   "sha256": "d515e815ac3958dacfd7921d7c337ca8e650746605222e129a3bd651bd568485"
+  },
+  "stage/mod/models/yunomi/yunomi.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/models/yunomi/yunomi.png",
+   "sha256": "46f35f51ecb81954fb7aee3c4979467a07890f20f31a8d659d3ce4f6d9cd8307"
+  },
+  "stage/mod/shaders/fc85comp.fp": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/shaders/fc85comp.fp",
+   "sha256": "d40043b25302af2450975842826cd5706d38c2e8692158427b82d5574e8a21f5"
+  },
+  "stage/mod/shaders/fc85metal.fp": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/shaders/fc85metal.fp",
+   "sha256": "1cf2bd1e7dce66271e6ea3e045db6386bb383878a4ab572dfc5402147e44e427"
+  },
+  "stage/mod/sprites/F8ATA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8ATA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8BDA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8BDA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8BNA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8BNA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8BSA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8BSA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8C2A0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8C2A0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8CBA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8CBA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8CHA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8CHA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8CLA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8CLA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8CPA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8CPA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8CSA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8CSA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8D2A0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8D2A0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8DKA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8DKA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8DVA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8DVA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8FCA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8FCA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8IRA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8IRA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8ITA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8ITA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8KBA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8KBA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8LAA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8LAA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8MNA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8MNA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8OSA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8OSA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PBA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PBA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PCA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PCA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PDA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PDA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PHA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PHA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PJA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PJA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PLA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PLA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PNA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PNA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PPA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PPA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PSA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PSA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8PXA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8PXA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8RAA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8RAA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8RBA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8RBA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8SCA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8SCA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8SIA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8SIA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8TCA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8TCA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8TSA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8TSA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/sprites/F8YNA0.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/sprites/F8YNA0.png",
+   "sha256": "c2153f77e11087fcb078ae38527fa83bef29791e3700e30cc87fec4405a66d0f"
+  },
+  "stage/mod/textures/FBDOOR.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBDOOR.png",
+   "sha256": "c7530de1bf22a25852c77b07757357afa22d9a4f9909587e6c8e46803dcff4f2"
+  },
+  "stage/mod/textures/FBJALU.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBJALU.png",
+   "sha256": "a212a123c724f8b2109f388972fbb9d69e1e539f5c7be6add0184f14c9246c58"
+  },
+  "stage/mod/textures/FBJSTL.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBJSTL.png",
+   "sha256": "8d27306ab52c9a9e2d9941cc4a74ccf04107153c5d6ff1480cc9cd8a28e0a1c1"
+  },
+  "stage/mod/textures/FBLREFL.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBLREFL.png",
+   "sha256": "a6790132267cadb9cbe4c2747602f7bb00a57d64e2e662b07fa2429507b87f49"
+  },
+  "stage/mod/textures/FBLSIDE.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBLSIDE.png",
+   "sha256": "42df5a79cce99a67d40e97f78eda9801bfe85cdda7ba1543eb3ad90d29370d45"
+  },
+  "stage/mod/textures/FBSASH.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBSASH.png",
+   "sha256": "00f68d36066bbcfc5650dec7ea427ff66430caaee4c1dc9c0116c65157091757"
+  },
+  "stage/mod/textures/FBSHUT.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBSHUT.png",
+   "sha256": "3e5ae04345c33d6b1b518ad99e27eb88683d0e5e07c8044d29b31304449a9515"
+  },
+  "stage/mod/textures/FBSKY.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBSKY.png",
+   "sha256": "ccc198ab4c63b46c2768e735fb9388cabcec403fb39dee787e59c886356833c4"
+  },
+  "stage/mod/textures/FBWALC.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBWALC.png",
+   "sha256": "5ce5d255339ff706846bd104dd5163f05a21002a98d40af296d5ee1150fdde42"
+  },
+  "stage/mod/textures/FBWALCW.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBWALCW.png",
+   "sha256": "7db0d03fd1390ac41ab08c08c0c333448fd00f6d344dfe63ef87fe9c49f642cd"
+  },
+  "stage/mod/textures/FBWPNT.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBWPNT.png",
+   "sha256": "585dd62b0f25e03a22efa73a8d8e689f6ac2fcd821fd0d279405ca43c010a57b"
+  },
+  "stage/mod/textures/FBWSTL.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBWSTL.png",
+   "sha256": "21da7c56e9b02aa79d1f0dde3742e1dd08c8469a882f3025d8aa6466d94970a9"
+  },
+  "stage/mod/textures/FBXBRDG.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBXBRDG.png",
+   "sha256": "ac0efbe1bfbc311a19147a2ba03c6da7a94cc7a834825c5ef7867d962370d5cc"
+  },
+  "stage/mod/textures/FBXFACT.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBXFACT.png",
+   "sha256": "a148652f4d96dc0ca53283bc68718436909663cad4dac0f1d7c5e8165ad08ddd"
+  },
+  "stage/mod/textures/FBXFWIN.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBXFWIN.png",
+   "sha256": "1e239fa18333203f76d192c85115336c2c500472c257484fec062fe57cc21e3b"
+  },
+  "stage/mod/textures/FBXFWNS.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBXFWNS.png",
+   "sha256": "01130b586ae1e434f786d448ba726fda3eac8d934a8f055ba66f141cbb48acab"
+  },
+  "stage/mod/textures/FBXTECH.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBXTECH.png",
+   "sha256": "cc3e7a1ffa31f4f0732f31ca875c90b7238748c3901af5456bab26f19f86f647"
+  },
+  "stage/mod/textures/FBXTWIN.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FBXTWIN.png",
+   "sha256": "2a2ae9d5961f54dcf500c22a4a2f43f6c40be5173742772bf3977bb4dffda8f1"
+  },
+  "stage/mod/textures/FCLLFRM.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FCLLFRM.png",
+   "sha256": "8a20810552372bd8498deaf320c657b379542936e58ce83cc6a11bee031ffc30"
+  },
+  "stage/mod/textures/FCLWALL.png": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/textures/FCLWALL.png",
+   "sha256": "8563181c49c1da4bb9640abd6e8220206a1bf4771f1b6531bfe479f071473dd2"
+  },
+  "stage/mod/zscript.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript.zs",
+   "sha256": "7cbd4e3e72838c26a9e74aea0bf3535de63dcb004a9538ca8494f028e89aabd4"
+  },
+  "stage/mod/zscript/fc85_bends.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_bends.zs",
+   "sha256": "6d0cf61d9999db85635f0eaae4f08aeaf69cfc4fe9a57b95e355ceedd1f7e9a8"
+  },
+  "stage/mod/zscript/fc85_board.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_board.zs",
+   "sha256": "b1a663e408a964e795846e1c4ad8e25cc654d433c4e4a0c9dc7c45d00236897c"
+  },
+  "stage/mod/zscript/fc85_camera.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_camera.zs",
+   "sha256": "eae50420c1e6680d3ad10bd9a3f808a948a4076c2c68077072a482e130cca6b5"
+  },
+  "stage/mod/zscript/fc85_cues.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_cues.zs",
+   "sha256": "304f0c11706fd71a5230bc052c2fb1124b29405cd59704266d860d23a74e933e"
+  },
+  "stage/mod/zscript/fc85_feed.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_feed.zs",
+   "sha256": "31ae2ffcb27856a0d476ee03e7a1c0d649a90761f014a48cb0e0af2c4522a5e1"
+  },
+  "stage/mod/zscript/fc85_handler.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_handler.zs",
+   "sha256": "4e18c9f86d5e169cf01a263c0f239bd31506011f7f4376ea1fb6ef4d4d997f08"
+  },
+  "stage/mod/zscript/fc85_led.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_led.zs",
+   "sha256": "d38d1f4ca1228c614c1da2a9c08596c0fcfc96205f956e68214297a9f1b159f9"
+  },
+  "stage/mod/zscript/fc85_people.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_people.zs",
+   "sha256": "ba65f9180e40226b6f0b89328ec9481e9f9c75f8ec80ae1357bca416dbe141ad"
+  },
+  "stage/mod/zscript/fc85_props.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_props.zs",
+   "sha256": "76b4e7a677f7566276066f3fee833bfd471f62c5d83231e6f697d879ce733c4b"
+  },
+  "stage/mod/zscript/fc85_stage.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_stage.zs",
+   "sha256": "78e339fd9a451c649bf86d8447b33d2a530c46be2266de518fac066ad42b839f"
+  },
+  "stage/mod/zscript/fc85_versus.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_versus.zs",
+   "sha256": "de75cf9bef1dfcd14bfe95e8ea5d7c2ebb19aca5708a565bd037f9c4270e5d2e"
+  },
+  "stage/mod/zscript/fc85_viz.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_viz.zs",
+   "sha256": "3bc240922482de29164f4cf4c57b6c940554a126709bb9495a958628a6deb790"
+  },
+  "stage/mod/zscript/fc85_vj.zs": {
+   "repo": "ingame-emulation",
+   "src": "trials/uzdoom/mod/zscript/fc85_vj.zs",
+   "sha256": "30e9a76ba6e7a931870b0da0fe6f2e9ff679db5724e325d6d656f1fb8da85a95"
+  }
+ }
+}

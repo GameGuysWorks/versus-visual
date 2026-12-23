@@ -1,0 +1,18 @@
+// 画面の後処理（DR-020 [P]）：コンポジットの映像信号らしい崩れ（shaders/fc85comp.fp）。台本の手順 comp で出し入れし、
+// 値は台本の compmap の行で音と崩れから決める（zscript/fc85_viz.zs の FC85Comp）
+HardwareShader PostProcess scene
+{
+	Name "fc85comp"
+	Shader "shaders/fc85comp.fp" 330
+	Uniform float amount
+	Uniform float noise
+	Uniform float jitter
+	Uniform float tear
+	Uniform float roll
+	Uniform float hum
+	Uniform float chroma
+	Uniform float dots
+}
+
+// 音の球の金属の型の材質（DR-020 [P]。trials/uzdoom/viz_models.py が pk3 に書く）
+#include "models/viz/gldefs.txt"

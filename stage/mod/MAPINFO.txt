@@ -1,0 +1,86 @@
+// ingame-emulation の UZDoom の試し（docs/impl/uzdoom-trial.md）。マップ FC85TEST・FC85STAGE・FC85BLDG は uzdoom.py が組む。
+
+GameInfo
+{
+	AddEventHandlers = "FC85Handler"
+	PlayerClasses = "FC85Person"
+}
+
+// 舞台の 3D の小物（art/props.py の MODELS と合わせる。docs/impl/stage-art.md）
+DoomEdNums
+{
+	20001 = FC85PropBench
+	20002 = FC85PropMonitor
+	20003 = FC85PropFc85
+	20004 = FC85PropDesk
+	20005 = FC85PropDesk2
+	20006 = FC85PropChair
+	20007 = FC85PropCabinet
+	20008 = FC85PropRack_a
+	20009 = FC85PropRack_b
+	20010 = FC85PropPallet
+	20011 = FC85PropPallet_load
+	20012 = FC85PropScope
+	20013 = FC85PropPsu
+	20014 = FC85PropChamber
+	20015 = FC85PropPartscab
+	20016 = FC85PropBookshelf
+	20017 = FC85PropIrack
+	20018 = FC85PropProjector
+	20019 = FC85PropScreen
+	20020 = FC85PropCords_scope
+	20021 = FC85PropCords_psu
+	20022 = FC85PropCords_psu2
+	20023 = FC85PropDevsys
+	20024 = FC85PropLogican
+	20025 = FC85PropIron
+	20026 = FC85PropPcb
+	20027 = FC85PropPartsbox
+	20028 = FC85PropIctube
+	20029 = FC85PropTester
+	20030 = FC85PropPapers
+	20031 = FC85PropBinder
+	20032 = FC85PropPhone
+	20033 = FC85PropYunomi
+	20034 = FC85PropAshtray
+	20035 = FC85PropPenstand
+	20036 = FC85PropCalc
+	// fc85 の盤の 3D の形（zscript/fc85_board.zs。モデルは art/fc85board.py が作る）
+	20040 = FC85BoardProp
+	// 建物の脇役（zscript/fc85_people.zs。Freedoom の SSWV を色の付け替えで）
+	20111 = FC85MobWorker
+	20112 = FC85MobGuard
+	20113 = FC85MobCarrier
+	// 対戦の舞台 FC85VS の人物（仮。zscript/fc85_versus.zs）
+	20121 = FC85VsPlayer0
+	20122 = FC85VsPlayer1
+	20123 = FC85VsPlayer2
+	20124 = FC85VsPlayer3
+}
+
+map FC85TEST "FC85 TEST ROOM"
+{
+	sky1 = "SKY1"
+	nointermission
+}
+
+map FC85STAGE "FC85 STAGE"
+{
+	sky1 = "SKY1"
+	nointermission
+}
+
+// 平面図から起こした事業所の建物（1985年。trials/uzdoom/building_map.py、docs/impl/uzdoom-stage.md §08）。
+// 空は Godot と同じ曇りの空（CC0 の HDRI）を落とした絵（art/doom_finishes.py）
+// 対戦の舞台（DOOM の基地の広間に fc85 の卓を 4 つ。trials/uzdoom/versus_map.py、docs/story/versus.md）
+map FC85VS "FC85 VERSUS"
+{
+	sky1 = "SKY1"
+	nointermission
+}
+
+map FC85BLDG "FC85 BUILDING 1985"
+{
+	sky1 = "FBSKY"
+	nointermission
+}

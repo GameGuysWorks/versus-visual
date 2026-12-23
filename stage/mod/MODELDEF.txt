@@ -1,0 +1,325 @@
+// art/art.py が書く（art/props.py の MODELS）。手で直さない。docs/impl/stage-art.md
+
+Model FC85PropBench
+{
+	Path "models/bench"
+	Model 0 "bench.obj"
+	Skin 0 "bench.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8BN A 0 0
+}
+
+Model FC85PropMonitor
+{
+	Path "models/monitor"
+	Model 0 "monitor.obj"
+	Skin 0 "monitor.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8MN A 0 0
+}
+
+Model FC85PropFc85
+{
+	Path "models/fc85"
+	Model 0 "fc85.obj"
+	Skin 0 "fc85.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8FC A 0 0
+}
+
+Model FC85PropDesk
+{
+	Path "models/desk"
+	Model 0 "desk.obj"
+	Skin 0 "desk.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8DK A 0 0
+}
+
+Model FC85PropDesk2
+{
+	Path "models/desk2"
+	Model 0 "desk2.obj"
+	Skin 0 "desk2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8D2 A 0 0
+}
+
+Model FC85PropChair
+{
+	Path "models/chair"
+	Model 0 "chair.obj"
+	Skin 0 "chair.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8CH A 0 0
+}
+
+Model FC85PropCabinet
+{
+	Path "models/cabinet"
+	Model 0 "cabinet.obj"
+	Skin 0 "cabinet.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8CB A 0 0
+}
+
+Model FC85PropRack_a
+{
+	Path "models/rack_a"
+	Model 0 "rack_a.obj"
+	Skin 0 "rack_a.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8RA A 0 0
+}
+
+Model FC85PropRack_b
+{
+	Path "models/rack_b"
+	Model 0 "rack_b.obj"
+	Skin 0 "rack_b.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8RB A 0 0
+}
+
+Model FC85PropPallet
+{
+	Path "models/pallet"
+	Model 0 "pallet.obj"
+	Skin 0 "pallet.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PL A 0 0
+}
+
+Model FC85PropPallet_load
+{
+	Path "models/pallet_load"
+	Model 0 "pallet_load.obj"
+	Skin 0 "pallet_load.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PD A 0 0
+}
+
+Model FC85PropScope
+{
+	Path "models/scope"
+	Model 0 "scope.obj"
+	Skin 0 "scope.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8OS A 0 0
+}
+
+Model FC85PropPsu
+{
+	Path "models/psu"
+	Model 0 "psu.obj"
+	Skin 0 "psu.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PS A 0 0
+}
+
+Model FC85PropChamber
+{
+	Path "models/chamber"
+	Model 0 "chamber.obj"
+	Skin 0 "chamber.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8TC A 0 0
+}
+
+Model FC85PropPartscab
+{
+	Path "models/partscab"
+	Model 0 "partscab.obj"
+	Skin 0 "partscab.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PC A 0 0
+}
+
+Model FC85PropBookshelf
+{
+	Path "models/bookshelf"
+	Model 0 "bookshelf.obj"
+	Skin 0 "bookshelf.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8BS A 0 0
+}
+
+Model FC85PropIrack
+{
+	Path "models/irack"
+	Model 0 "irack.obj"
+	Skin 0 "irack.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8IR A 0 0
+}
+
+Model FC85PropProjector
+{
+	Path "models/projector"
+	Model 0 "projector.obj"
+	Skin 0 "projector.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PJ A 0 0
+}
+
+Model FC85PropScreen
+{
+	Path "models/screen"
+	Model 0 "screen.obj"
+	Skin 0 "screen.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8SC A 0 0
+}
+
+Model FC85PropCords_scope
+{
+	Path "models/cords_scope"
+	Model 0 "cords_scope.obj"
+	Skin 0 "cords_scope.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8CS A 0 0
+}
+
+Model FC85PropCords_psu
+{
+	Path "models/cords_psu"
+	Model 0 "cords_psu.obj"
+	Skin 0 "cords_psu.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8CP A 0 0
+}
+
+Model FC85PropCords_psu2
+{
+	Path "models/cords_psu2"
+	Model 0 "cords_psu2.obj"
+	Skin 0 "cords_psu2.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8C2 A 0 0
+}
+
+Model FC85PropDevsys
+{
+	Path "models/devsys"
+	Model 0 "devsys.obj"
+	Skin 0 "devsys.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8DV A 0 0
+}
+
+Model FC85PropLogican
+{
+	Path "models/logican"
+	Model 0 "logican.obj"
+	Skin 0 "logican.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8LA A 0 0
+}
+
+Model FC85PropIron
+{
+	Path "models/iron"
+	Model 0 "iron.obj"
+	Skin 0 "iron.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8SI A 0 0
+}
+
+Model FC85PropPcb
+{
+	Path "models/pcb"
+	Model 0 "pcb.obj"
+	Skin 0 "pcb.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PB A 0 0
+}
+
+Model FC85PropPartsbox
+{
+	Path "models/partsbox"
+	Model 0 "partsbox.obj"
+	Skin 0 "partsbox.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PX A 0 0
+}
+
+Model FC85PropIctube
+{
+	Path "models/ictube"
+	Model 0 "ictube.obj"
+	Skin 0 "ictube.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8IT A 0 0
+}
+
+Model FC85PropTester
+{
+	Path "models/tester"
+	Model 0 "tester.obj"
+	Skin 0 "tester.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8TS A 0 0
+}
+
+Model FC85PropPapers
+{
+	Path "models/papers"
+	Model 0 "papers.obj"
+	Skin 0 "papers.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PP A 0 0
+}
+
+Model FC85PropBinder
+{
+	Path "models/binder"
+	Model 0 "binder.obj"
+	Skin 0 "binder.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8BD A 0 0
+}
+
+Model FC85PropPhone
+{
+	Path "models/phone"
+	Model 0 "phone.obj"
+	Skin 0 "phone.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PH A 0 0
+}
+
+Model FC85PropYunomi
+{
+	Path "models/yunomi"
+	Model 0 "yunomi.obj"
+	Skin 0 "yunomi.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8YN A 0 0
+}
+
+Model FC85PropAshtray
+{
+	Path "models/ashtray"
+	Model 0 "ashtray.obj"
+	Skin 0 "ashtray.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8AT A 0 0
+}
+
+Model FC85PropPenstand
+{
+	Path "models/penstand"
+	Model 0 "penstand.obj"
+	Skin 0 "penstand.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8PN A 0 0
+}
+
+Model FC85PropCalc
+{
+	Path "models/calc"
+	Model 0 "calc.obj"
+	Skin 0 "calc.png"
+	Scale 1.0 1.0 1.0
+	FrameIndex F8CL A 0 0
+}

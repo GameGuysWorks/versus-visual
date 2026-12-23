@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""上演の舞台（UZDoom）の、画だけを直して見る。
+
+    py app/main.py [--chapter c3]       組んで窓で動かし、ブラウザに操作盤を開く（start.bat と同じ）
+    py app/main.py --mute               音を出さずに
+    py app/main.py --shots c3 [--at 4,12,20]
+                                        章の頭から数えた秒で写真を撮り、build/shots/ に並べて閉じる
+    py app/main.py --film c3 [--seconds 20]
+                                        章の頭から映像（音なし）を build/film/ に録って閉じる（ffmpeg が PATH に要る）
+    py app/main.py --still vs_low,vs_top [--chapter c6]
+                                        カメラのショットごとに写真を撮って閉じる
+
+動かしている間は、保存すると自動で効く：台本（stage/mod/fc85cues-vs.txt）は読み直し、ほかのファイルは組み直して UZDoom を
+入れ替え、同じ章の頭から続ける。ZScript などに誤りがあれば、入れ替えずに知らせる。
+"""
+import argparse
+import os
+import re
+import sys
+import threading
+import time
+import webbrowser
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build as B  # noqa: E402
+import cues  # noqa: E402
+import server  # noqa: E402
+from uz import Uz  # noqa: E402
+
+
+def stamps():
+    """直せるファイルの時刻。"""
+    o = {}
+    for top in (B.MOD, B.MAP, os.path.join(B.ROOT, "art")):
+        for d, ds, fs in os.walk(top):
+            ds[:] = [x for x in ds if x != "__pycache__"]
+            for f in fs:
+                p = os.path.join(d, f)
+                try:
+                    o[p] = os.stat(p).st_mtime_ns
+                except OSError:
+                    pass
+    return o
+
+
+class App:
+    def __init__(self, port, volume):
+        self.clients, self.lock, self.quit = set(), threading.Lock(), threading.Event()
+        self.log, self.busy, self.errors = [], "", []
+        self.uz = Uz(port, volume, self.say)
+        self.defs = cues.load(B.CUES)
+        self.work = threading.Lock()
+
+    def say(self, s):
+        print(s, flush=True)
+        if re.match(r"fc85 台本 [1-9]\d* 行", s):
+            self.errors = (self.errors + [s])[-12:]
+        self.log.append([time.strftime("%H:%M:%S"), s])
+        del self.log[:-200]
+        with self.lock:
+            cs = list(self.clients)
+        for c in cs:
+            c.text({"t": "log", "l": self.log[-1:]})
+
+    def hello(self, c):
+        c.text({"t": "def", **self.defs})
+        c.text({"t": "log", "l": self.log[-60:]})
+
+    def state(self):
+        g = self.uz.get
+        return {"t": "s", "run": self.uz.alive(), "busy": self.busy, "errors": self.errors, "vol": self.uz.volume,
+                "show": int(g("show", 0) or 0), "chap": self.uz.chapter(), "bar": g("bar", 0), "left": g("left", 0), "armed": g("armed", 0),
+                "bpm": g("bpm", 0), "beat": g("beat", 0), "next": g("text/next", ""), "vj": g("text/vj", ""), "bend": g("text/bend", ""),
+                "scene": g("text/scene", "")}
+
+    # ---- 押したもの
+    def handle(self, m):
+        t, u = m.get("t"), self.uz
+        if t == "do":
+            u.do(str(m["s"])[:1000])
+        elif t == "cam":
+            u.send("fc85cam " + str(m["n"]))
+        elif t == "scene":
+            u.send("fc85scene " + str(m["n"]))
+        elif t == "jump":
+            threading.Thread(target=self.jump, args=(str(m["c"]),), daemon=True).start()
+        elif t == "vol":
+            u.volume = min(1.0, max(0.0, float(m["v"])))
+            u.send(f"fc85_volume {u.volume:.3f}")
+        elif t == "cmd" and m["c"] in ("fc85fly", "fc85campos"):
+            u.send(m["c"])
+        elif t == "photo":
+            threading.Thread(target=self.photo, daemon=True).start()
+        elif t == "restart":
+            threading.Thread(target=self.rebuild, daemon=True).start()
+
+    def photo(self):
+        p = self.uz.photo()
+        self.say(f"写真：build/shots/{os.path.basename(p)}" if p else "写真を撮れなかった")
+        if p:
+            with self.lock:
+                cs = list(self.clients)
+            for c in cs:
+                c.text({"t": "photo", "f": os.path.basename(p)})
+
+    def jump(self, chapter):
+        """章の頭へ。開演を待っているときや止めた後は、2 台を起こしてから。"""
+        u = self.uz
+        if (u.get("bpm") or 0) <= 0:
+            u.send("fc85scene count2")
+            u.do("fade in 0.5")
+            u.playing()
+            time.sleep(0.5)
+        u.send(f"fc85flow vs2 {chapter}")
+
+    # ---- 組んで入れ替える
+    def rebuild(self, chapter=None, full_check=True):
+        with self.work:
+            chapter = chapter or self.uz.chapter()
+            self.busy = "組んでいる"
+            try:
+                try:
+                    B.build(B.NEXT)
+                except (RuntimeError, OSError) as x:
+                    self.errors = str(x).splitlines()[-6:]
+                    return self.say("組めない：" + self.errors[-1])
+                if full_check and self.uz.alive():
+                    bad = B.check(B.NEXT)
+                    if bad:
+                        self.errors = bad
+                        return self.say("UZDoom が読めないので、入れ替えない：" + bad[0])
+                self.errors = []
+                self.busy = "UZDoom を始めている"
+                self.uz.stop()
+                os.replace(B.NEXT, B.PK3)
+                self.uz.start()
+                if not self.uz.ready():
+                    self.errors = B.errors(open(os.path.join(B.OUT, "log-visual.txt"), encoding="utf-8", errors="replace").read()) \
+                        or ["UZDoom が始まらない（build/log-visual.txt）"]
+                    return self.say("UZDoom が始まらない：" + self.errors[0])
+                self.defs = cues.load(B.CUES)
+                self.say("入れ替えた" + (f"（{chapter} の頭から）" if chapter else ""))
+                self.uz.playing()
+                if chapter:
+                    time.sleep(0.5)
+                    self.uz.send(f"fc85flow vs2 {chapter}")
+            finally:
+                self.busy = ""
+
+    def reload(self):
+        ch = self.uz.chapter()
+        self.errors = []
+        self.uz.send("fc85reload")
+        try:
+            self.defs = cues.load(B.CUES)
+        except (OSError, IndexError, TypeError) as x:
+            self.say(f"台本を読めない：{x}")
+        with self.lock:
+            cs = list(self.clients)
+        for c in cs:
+            c.text({"t": "def", **self.defs})
+        if ch:
+            time.sleep(0.3)
+            self.uz.send(f"fc85flow vs2 {ch}")
+        self.say("台本を読み直した" + (f"（{ch} の頭から）" if ch else ""))
+
+    def watch(self):
+        last = stamps()
+        while not self.quit.wait(0.5):
+            now = stamps()
+            if now == last:
+                continue
+            time.sleep(0.2)                     # 続けて書いているのを待つ
+            now = stamps()
+            ch = {p for p in now.keys() | last.keys() if now.get(p) != last.get(p)}
+            last = now
+            names = "、".join(sorted(os.path.relpath(p, B.ROOT).replace(os.sep, "/") for p in ch)[:3])
+            self.say(f"直された：{names}" + (f" ほか {len(ch) - 3}" if len(ch) > 3 else ""))
+            if ch == {B.CUES} and self.uz.alive():
+                self.reload()
+            else:
+                self.rebuild()
+
+
+def sheet(files, out):
+    """写真を 1 枚に並べる（Pillow があれば）。"""
+    try:
+        from PIL import Image
+    except ImportError:
+        return None
+    im = [Image.open(f).convert("RGB") for f in files]
+    w, h, n = 640, 360, 1 if len(im) == 1 else 2 if len(im) < 5 else 3
+    s = Image.new("RGB", (w * n, h * -(-len(im) // n)))
+    for i, x in enumerate(im):
+        s.paste(x.resize((w, h)), (i % n * w, i // n * h))
+    s.save(out)
+    return out
+
+
+def photos(app, a):
+    """写真を撮って閉じる。"""
+    u = app.uz
+    u.volume = 0
+    B.build()
+    u.start()
+    if not u.ready() or not u.playing():
+        u.stop()
+        sys.exit("UZDoom が始まらない：\n" + "\n".join(app.errors or ["build/log-visual.txt を見る"]))
+    time.sleep(0.5)
+    ch = a.shots or a.film or a.chapter
+    if ch:
+        u.send(f"fc85flow vs2 {ch}")
+        t = time.monotonic()
+        while u.chapter() != ch and time.monotonic() - t < 8:
+            time.sleep(0.02)
+        if u.chapter() != ch:
+            u.stop()
+            sys.exit(f"章がない：{ch}")
+    t0, got = time.monotonic(), []
+    if a.film:
+        import shot
+        os.makedirs(os.path.join(B.OUT, "film"), exist_ok=True)
+        ok = shot.film(u.p.pid, os.path.join(B.OUT, "film", ch + ".mp4"), a.seconds)
+        u.stop()
+        return print(f"build/film/{ch}.mp4") if ok else sys.exit("録れなかった")
+    if a.still:
+        time.sleep(1)
+        for n in a.still.split(","):
+            u.send("fc85cam " + n)
+            time.sleep(0.6)
+            got.append((n, u.photo(f"{ch or 'free'}-{n}")))
+    else:
+        for s in sorted(float(x) for x in a.at.split(",")):
+            time.sleep(max(0, t0 + s - time.monotonic()))
+            got.append((f"{s:g}s", u.photo(f"{ch or 'free'}-{s:g}s")))
+    u.stop()
+    fs = []
+    for n, p in got:
+        if p:
+            fs.append(p)
+            print("build/shots/" + os.path.basename(p))
+    s = sheet(fs, os.path.join(B.OUT, "shots", f"{ch or 'free'}-sheet.png")) if len(fs) > 1 else None
+    if s:
+        print("build/shots/" + os.path.basename(s))
+    if len(fs) < len(got):
+        sys.exit(f"撮れなかった写真 {len(got) - len(fs)}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--chapter")
+    ap.add_argument("--mute", action="store_true")
+    ap.add_argument("--port", type=int, default=8795, help="操作盤のポート（既定 8795）")
+    ap.add_argument("--uz-port", type=int, default=9095, help="UZDoom とやりとりする UDP のポート（この番号と次の番号）")
+    ap.add_argument("--lan", action="store_true")
+    ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--shots", metavar="章")
+    ap.add_argument("--at", default="2,6,12,20")
+    ap.add_argument("--film", metavar="章")
+    ap.add_argument("--seconds", type=float, default=20)
+    ap.add_argument("--still", metavar="ショット,…")
+    a = ap.parse_args()
+    app = App(a.uz_port, 0.0 if a.mute else 1.0)
+    if a.shots or a.still or a.film:
+        return photos(app, a)
+    try:
+        srv = server.serve(app, a.port, a.lan)
+    except OSError as x:
+        sys.exit(f"ポート {a.port} を開けない（もう 1 つ動いていないか。--port で変えられる）：{x}")
+    threading.Thread(target=server.pump, args=(app,), daemon=True).start()
+    url = f"http://127.0.0.1:{a.port}/"
+    print(f"操作盤：{url}   止めるのは Ctrl+C", flush=True)
+    if not a.no_browser:
+        webbrowser.open(url)
+    threading.Thread(target=app.watch, daemon=True).start()
+    app.rebuild(a.chapter or "c1", full_check=False)
+    try:
+        while True:
+            time.sleep(0.5)
+    except KeyboardInterrupt:
+        pass
+    app.quit.set()
+    app.uz.closing = True
+    app.uz.stop()
+    srv.shutdown()
+
+
+if __name__ == "__main__":
+    for st in (sys.stdout, sys.stderr):
+        st.reconfigure(encoding="utf-8")
+    try:
+        main()
+    except RuntimeError as x:
+        sys.exit(str(x))

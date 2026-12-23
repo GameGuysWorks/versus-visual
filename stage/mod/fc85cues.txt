@@ -1,0 +1,389 @@
+# 上演の台本（docs/impl/uzdoom-stage.md、場面の流れは docs/story/main.md §02）。
+# すべて仮の案 [P]。場所の座標はマップ FC85STAGE（trials/uzdoom/stage.py）。
+#
+# 書き方（# から後ろは注。大文字・小文字は動詞だけ区別しない）
+#
+#   group 名前 タグ,タグ,...          区画のタグの組（light・flicker・react で使う）
+#   switch 番号 名前 | 命令 | 命令 ...  試験盤のスイッチの状態の列（ベンド点の命令。状態 0 が通常）
+#   onload マップ 場面                マップを読んだときに始める場面
+#
+#   shot 名前 ... end                 カメラの絵
+#     key x y z [角度 仰角] [fov=度] [t=前の鍵からの秒] [roll=度]
+#     look x y z | look person [高さ]  見続ける（key の角度より先）
+#     orbit 中心x 中心y 中心z 半径 高さ 度/秒 [start=度]
+#     follow 後ろ 上 横 [lag=秒]       人の後ろについていく
+#     ease linear|smooth|in|out        鍵の列の速さ（既定 smooth）
+#     loop、sway 揺れ、fov 度、roll 度
+#   path 名前 ... end                 人の歩く道
+#     pt x y、speed 単位/秒（既定 140）
+#   scene 名前 [題] ... end           場面の手順（上から順に。wait で待つ）
+#   flow 名前 [題] ... end            流れ：上演の頭からの時刻ごとの手順の表（場面とは別に走り、演者の卓が場面を始めても
+#     at 分:秒 手順…                  止まらない）。時刻は上から順に。手順は場面の手順の 1 行（wait は使えない）。
+#                                     卓の fc85flow 名前 [分:秒] で始め（途中からのときは、その時刻より前の最後の
+#                                     scene をやり直して状態をそろえる＝頭出し）、fc85flow stop で止める
+#     章の流れ（DR-023）：at の代わりに章を書くと、時刻でなく MIDI のクロックの小節で進み、次の章へは卓の next で移る
+#     quant 小節                      次の章へ移る刻み（章の頭から数える。既定 8）
+#     chapter 名前 目安の小節 [auto] [題]   章。目安を越えると卓の表示が赤で知らせる。auto は目安で自ら次へ
+#     bar 小節 手順…                  章の頭からその小節で（小数で拍も。4 拍子なら 0.25 が 1 拍）。wait は使えない
+#     every 間 [from=小節] [until=小節] 手順…   間の小節ごとに繰り返す
+#                                     音と fc85 への手順（seq midi seat seats pat glitch fix restore ring view cart act bend
+#                                     audioin power）は仮想機の時刻で 1 拍前に置き（次の拍か小節の頭で替わる手順が、ちょうど
+#                                     頭で替わる）、ほか（カメラ・明かり・大きな画面・球・clock・scene）は聞こえている所が
+#                                     頭に来たときに行う。fc85flow 名前 章 で章の頭から（章は名前か 1 からの番号）
+#   bank 名前 ショット…               VJ の卓のボタン 1〜8 の枠（カメラの組。章の手順 bank で選ぶ）
+#   vjchan チャンネル | vj note|cc 番号 動作… | vjlight 組…   VJ の卓（書き方は fc85_vj.zs と fc85cues-vs.txt の頭）
+#
+# 場面の手順
+#   cam ショット [blend=秒] | cut ショット | cycle 秒 ショット... | cycle off   （person は人の目）
+#   walk 道 [speed=] | stop | place x y [角度 仰角] | face 角度 [仰角]
+#   control on|off（人を操作できるか）| console on|off（卓につく）| fov 度（人の目の画角）
+#   cart 名前（サンプルのフォルダの名前。none で抜く）| power on|off | bend 命令 | switch 番号 状態|next
+#   save 名前 | load 名前（仮想機の状態。名前は英数字と _ -。読む前に同じカートリッジを差す）
+#   audioin WAV の名前|stop [loop]（Audio IN に流す。fc85_media_dir の下）
+#   host 語…（UZDoom を埋め込んでいる側へ知らせる。Godot の試しの board・doom。埋め込んでいなければ卓に出るだけ）
+#   prog duel|main（対戦のカートリッジの中で、決闘のプログラムと対戦のプログラムを行き来する。16 チャンネル目の CC 118。
+#     約 0.9 秒、その台の画と音が止まる。carts/prog.h、DR-036）
+#   midi byte…（MIDI IN の線に置く。10 進か 0x の 16 進。例 midi 0x90 60 100 で C4 を弾き、midi 0x80 60 0 で離す）
+#   seat 席 命令…（2 台目からの仮想機。卓の fc85seat と同じ。例 seat 2 start game、seat 1 bend mode bend）
+#   hit 席（FC85VS の席の人物に卓を叩かせる）
+#   big auto [台数]|席|2 席 席|4|off（FC85VS の大きな画面 FC85BIG に映す席。auto は番の席を追う。卓の fc85big と同じ）
+#   glitch 席 | fix 席（FC85VS の演者の卓の崩す・直すと同じ。ctlchan・ctl・glitch の段などの書き方は fc85cues-vs.txt の頭）
+#   restore 席|all（崩れを演者の判定なしで戻す）| act 動作…（演者の卓の動作。例 act seat+）
+#   seats 台数（席 0〜台数−1 を動かし、後ろの席を止める）| flow 名前 [分:秒|章] | flow stop
+#   next（章の流れで次の章を、次の quant 小節の頭に決める）| goto 章（その章を同じく）
+#   bank 名前 [小節]（VJ の卓の枠をその組にし、小節ごとに組の中で自動で切り替える。VJ の手を離す。流れの cam・cut は、VJ が
+#     手で持っている間は替えない）| vj 項目 値（vj quant now|beat|bar、vj auto chapter|off|小節、vj return 小節|never など）
+#   clock BPM 小節（テンポを、その小節の数をかけて動かす。DR-035）
+#   handover 0|4 秒|home（SNN の曲を、輪の 2 台（0）か演者の fc85（4）へ、両方を鳴らしながら移す。home は元に戻す。DR-035）
+#   snn note 番号|cc 番号 値|morph CC=値,CC=値… 小節（外のシーケンサ live.py のボタンとつまみ。morph は小節の数をかけて動かす）
+#   clock BPM|start|stop|cont|sync（MIDI のクロック F8 を主の仮想機の時刻どおりに MIDI IN に置く。卓の fc85clock と同じ。
+#     sync は次の 16 分の頭で今の位置のソング・ポジション F2 を送る）
+#   ring on|off（MIDI の数珠つなぎの終わりのチャンネルの便りを輪の頭の MIDI IN に戻して輪に閉じる。クロック・システムの
+#     便り・16 チャンネル目は戻さない。一周した自分の便りを捨てるカートリッジ（carts/versus）で使う。卓の fc85ring と同じ）
+#   light 組 明るさ [t=秒] | flicker 組 0〜1 | react 組 0〜1（音の大きさで明るく）| glow 倍率（画面の明かり）
+#   door タグ open|close | fade out|in 秒 | letterbox on|off [t=秒] | say 文（稽古の字幕）
+#   overlay 濃さ|on|off [t=秒] [add]（fc85 の画面を全面に重ねる。add は足して重ねる）
+#   view 型|型,型,…|next|prev|again [席]（FC85VS の fc85 の画の型。型,型,… は並びの中で今の次）
+#   wait 秒 | wait walk | wait cam | wait cue（fc85go を待つ）| scene 名前（ほかの場面へ）
+#
+# 座標のめやす（stage.py）：倉庫 x -1600〜-256、通路 y -160〜160。扉 x -136〜-120（タグ 20）。
+# 試験室 x 0〜896。卓の画面の中心 (448, 456, 62)、人が卓につく所 (448, 380) 北向き。大きな画面の中心 (904, 0, 160)。
+# 試験盤のスイッチ n の中心 (80n+80, -456, 88)（n = 1〜8）。
+
+group hall 1,11,12,13,14
+group hall_lamps 11,12,13,14
+group lab 2,31,32,33,34
+group lab_lamps 31,32,33,34
+
+# 試験盤（fc85 の sdk/samples/bend/README.md §04 の表の値）
+switch 1 MODE   | mode normal | mode bend
+switch 2 VIDEO  | clock video off | clock video 21.4785e6 | clock video 20.5e6 | clock video 30e6 | clock video 0
+switch 3 DOC    | clock doc off | clock doc 4e6 | clock doc 13e6 | clock doc 14e6
+switch 4 ADPCM  | clock adpcm off | clock adpcm 300e3 | clock adpcm 500e3
+switch 5 CHAR   | char normal | char A1=A2,A2=A1
+switch 6 DOCBUS | docbus normal | docbus A0=1 | docbus D5=1
+switch 7 FIFO   | fifo adpcm open | fifo adpcm full=1 | fifo adpcm empty=1
+switch 8 DRAM   | dram refresh auto | dram refresh hsync
+
+onload fc85stage setup
+
+# ---- ショット
+
+# 倉庫の西の端の高い所から、通路を見下ろして少し寄る
+shot hall_wide
+  key -1585 100 250 fov=80
+  key -1500 70 220 t=14
+  look -800 0 30
+  sway 0.3
+end
+
+# 人の後ろについていく
+shot hall_follow
+  follow 110 22 18 lag=0.5
+  fov 75
+  sway 0.4
+end
+
+# 木箱の横から、低い位置で人と並んで動く
+shot hall_low
+  key -1150 -100 18 fov=70
+  key -650 -100 18 t=9
+  ease linear
+  look person 40
+  sway 0.2
+end
+
+# 扉の前で、来る人を正面から
+shot door_front
+  key -330 40 56 fov=70
+  key -300 20 52 t=6
+  look person 46
+  sway 0.4
+end
+
+# 試験室の中から、開く扉を見る
+shot door_reveal
+  key 300 -230 46 fov=75
+  key 270 -200 50 t=8
+  look -128 0 64
+  sway 0.3
+end
+
+# 試験室を、机のまわりで回る
+shot lab_orbit
+  orbit 448 160 30 330 90 5 start=200
+  fov 80
+end
+
+# 卓についた人の肩越しに画面
+shot console_ots
+  key 476 340 60 fov=60
+  key 470 348 56 t=8
+  look 446 410 30
+  sway 0.25
+end
+
+# 卓の画面に寄る（作業台の上のモニタ。画面の真ん中は (448, 407, 33)。人の前から）
+shot monitor_close
+  key 450 374 42 fov=60
+  key 448 388 34 t=10
+  look 448 407 33
+  sway 0.15
+end
+
+# 大きな画面を正面から（場面 1 の全面）
+shot display_full
+  key 690 0 160 fov=90
+  key 706 0 160 t=20
+  look 904 0 160
+  sway 0.1
+end
+
+# 試験盤を正面から
+shot panel_wide
+  key 448 -150 120 fov=80
+  key 448 -190 110 t=10
+  look 448 -456 88
+  sway 0.3
+end
+
+# 試験盤に沿って横から
+shot panel_side
+  key 60 -390 70 fov=70
+  key 90 -380 66 t=10
+  look 560 -456 88
+  sway 0.3
+end
+
+# 試験室の高い隅から、大きな画面のほうを見る
+# 素材を確かめるショット（docs/impl/stage-art.md。uzdoom.py script --commands art で写真を撮る）
+shot art_front
+  key 448 330 44 fov=60
+  look 448 418 28
+end
+
+shot art_close
+  key 448 384 34 fov=55
+  look 448 407 32
+end
+
+shot art_left
+  key 396 372 46 fov=60
+  look 440 414 27
+end
+
+shot art_right
+  key 506 366 52 fov=60
+  look 446 418 28
+end
+
+shot art_high
+  key 470 340 96 fov=60
+  look 446 420 22
+end
+
+shot lab_high
+  key 40 420 300 fov=90
+  key 70 400 290 t=12
+  look 904 0 110
+  sway 0.2
+end
+
+# ---- 道
+
+path to_door
+  pt -1200 0
+  pt -700 0
+  pt -260 0
+  speed 120
+end
+
+path to_lab
+  pt -40 0
+  pt 160 40
+  pt 448 280
+  pt 448 380
+  speed 120
+end
+
+path to_panel
+  pt 448 200
+  pt 448 -200
+  pt 480 -370
+  speed 130
+end
+
+# ---- 場面（fc85go で順に進む。scene のあとの題は表示のため）
+
+# マップを読んだとき：暗くして、人を倉庫の西の端に置く
+scene setup 準備
+  power off
+  fade out 0
+  letterbox on t=0
+  light hall 112
+  light lab 96
+  control off
+  place -1520 0 0
+  cam hall_wide
+end
+
+# 1 信号：fc85 の画面を全面に。映像のクロックと文字 ROM の線を曲げる。戻すと、試験室の大きな画面へ引く
+scene s1 信号
+  cart bend
+  cam display_full
+  light lab 96
+  overlay on
+  fade in 4
+  wait 3
+  switch 1 1
+  wait 4
+  switch 2 2
+  wait 6
+  switch 5 1
+  wait 6
+  switch 2 3
+  wait cue
+  switch 2 0
+  switch 5 0
+  switch 1 0
+  wait 2
+  overlay off t=4
+  wait 4
+  cam lab_high blend=6
+  wait 4
+  fade out 3
+  wait 3
+  power off
+end
+
+# 4 倉庫：人が倉庫を歩き、扉を開け、試験室の卓で電源を入れる
+scene s4 倉庫
+  power off
+  overlay off
+  place -1520 0 0
+  light hall 120
+  light lab 96
+  flicker hall_lamps 0.15
+  cam hall_wide
+  fade in 4
+  wait 2
+  walk to_door
+  wait 5
+  cam hall_follow blend=3
+  wait 6
+  cut hall_low
+  wait 6
+  cam door_front blend=2
+  wait walk
+  door 20 open
+  wait 1
+  cut door_reveal
+  walk to_lab
+  wait 3
+  cam lab_orbit blend=4
+  wait walk
+  face 90 -12
+  cam console_ots blend=2
+  console on
+  wait 2
+  cart game
+  light lab 144 t=3
+  wait 6
+  cam monitor_close blend=3
+  wait cue
+  cam person blend=2
+  fov 60
+  wait cue
+end
+
+# 5 マージン試験：試験盤のスイッチでクロックのジャンパを替える
+scene s5 マージン試験
+  overlay off
+  console off
+  place 448 380 90 -12    # 卓の前（場面 4 の終わり。この場面から始めても同じ所から）
+  fov 90
+  fade in 1
+  cart bend
+  cam lab_high
+  walk to_panel
+  wait walk
+  face -90
+  cam panel_wide blend=2
+  wait 2
+  switch 1 1
+  wait 2
+  cut display_full
+  wait cue
+  switch 3 1
+  wait cue
+  switch 3 2
+  wait cue
+  switch 3 0
+  switch 2 1
+  wait cue
+  switch 2 2
+  wait cue
+  switch 2 0
+  switch 6 1
+  wait cue
+  switch 6 0
+  switch 7 1
+  wait cue
+  switch 7 0
+  control on
+  cam person blend=2
+  wait cue
+end
+
+# 6 演奏：語りのない AV 演奏。音の大きさで試験室の明かりが脈打ち、カメラが自動で切り替わる
+scene s6 演奏
+  control off
+  console off
+  place 480 -370 -90      # 試験盤の前（場面 5 の終わり）
+  fade in 1
+  cart echo
+  react lab 0.8
+  glow 4
+  overlay 0.35 add t=3
+  cycle 4 display_full lab_orbit monitor_close panel_side lab_high console_ots
+  wait cue
+  overlay off t=2
+  cycle off
+end
+
+# 8 量産断念：卓の画面に寄り、電源が落ちる
+scene s8 量産断念
+  control off
+  console off
+  place 448 380 90 -12
+  cycle off
+  overlay off
+  react lab 0
+  glow 3
+  cam monitor_close blend=2
+  wait 4
+  power off
+  light lab 0 t=6
+  wait 6
+  fade out 4
+end
