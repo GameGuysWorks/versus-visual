@@ -104,7 +104,9 @@ git を使う人：枝を切ってコミットし、push かプルリクエス�
 
 ## 扱い
 
-共同開発者の間だけのもの。上演の台本は外に出さない。`runtime/uzdoom/uzdoom.exe` は手を入れた UZDoom（GPLv3+）で、人に渡すときは
+共同開発のために、しばらくの間だけ公開している。このリポジトリ全体の使用許諾はまだ決めていない。`runtime/uzdoom/uzdoom.exe` は手を入れた UZDoom（GPLv3+）で、人に渡すときは
 `runtime/source/`・`runtime/SOURCE.txt`・`runtime/licenses/` も一緒に渡す（`py tools/pack.py` の zip には入っている）。
 
-人物・絵・音に id Software の DOOM のものは使わない（Freedoom と自作だけ）。
+人物・絵・音に id Software の DOOM のものは使わない（Freedoom と自作と CC0 だけ）。壁・床の絵の元になった CC0 の素材：Poly Haven の
+`painted_plaster_wall`・`concrete_floor_worn_001`・`corrugated_iron_02`・`kloofendal_overcast_puresky`（空）、ambientCG の `Terrazzo005`。
+小物の盤面の字は Aileron（CC0）。
