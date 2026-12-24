@@ -283,6 +283,7 @@ class FC85Led play
 	void SnnCc(int cc, int v)
 	{
 		for (int k = 0; k < defs.Size(); k++) if (defs[k].mode == "genre" && defs[k].num == cc) defs[k].w = v / 127.;
+		for (int i = 0; i < devs.Size(); i++) if (devs[i].kind == "xl") devs[i].last[cc] = v;   // 流れが動かしたつまみも、その値の明るさに
 	}
 
 	// 台本の手順 snn note 番号：その番号の genre だけにする

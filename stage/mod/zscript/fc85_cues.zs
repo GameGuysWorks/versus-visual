@@ -1977,7 +1977,13 @@ class FC85Cues play
 				FC85.DeskThru(String.Format("8F %02X 00", clamp(st.args[1].ToInt(), 0, 127)));
 				h.led.SnnNote(st.args[1].ToInt());
 			}
-			else if (n >= 3) FC85.DeskThru(String.Format("BF %02X %02X", clamp(st.args[1].ToInt(), 0, 127), clamp(st.args[2].ToInt(), 0, 127)));
+			else if (n >= 3)
+			{
+				int cc = clamp(st.args[1].ToInt(), 0, 127), val = clamp(st.args[2].ToInt(), 0, 127);
+				MorphTouch(cc);
+				FC85.DeskThru(String.Format("BF %02X %02X", cc, val));
+				h.led.SnnCc(cc, val);
+			}
 		}
 		else if (v == "tint" && n >= 2)
 		{
