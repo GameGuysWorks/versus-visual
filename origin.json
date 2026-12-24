@@ -1,7 +1,7 @@
 {
  "project": "visual",
  "base": {
-  "ingame-emulation": "bbdfc1797d1432173efda62698d71deb03a07a41"
+  "ingame-emulation": "2482dc9b376eeefe8afb75c90e744ee50cb3213d"
  },
  "note": "写したファイルの元の版（ingame-emulation の tools/split.py が書く。手で直さない）",
  "files": {
@@ -68,7 +68,7 @@
   "stage/mod/fc85cues.txt": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/fc85cues.txt",
-   "sha256": "bd891cbdff747ffbec7c0e638f56f7b9ca5617fec439aee8902d8c77322854f4"
+   "sha256": "fd85c5d78f73b83dd243e402e06a64455dd286b1b5d3141d0f49159cec4662a6"
   },
   "stage/mod/flats/FBCALC.png": {
    "repo": "ingame-emulation",

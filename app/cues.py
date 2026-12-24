@@ -67,14 +67,15 @@ def load(path):
 
 
 # その時だけのもの（途中から始めるときは、前の分をやらない）
-ONCE = {"white", "black", "blackout", "lane", "choose", "vchoose", "turn", "hit", "say", "atbar", "glitch", "fix"}
+ONCE = {"white", "black", "blackout", "lane", "choose", "vchoose", "turn", "hit", "say", "atbar", "glitch", "fix", "scene"}
 
 
 def midway(path, chapter, bar, out):
-    """章を途中の小節から始める台本を out に書く。それより前の手順は、残るもの（光、色、画、カメラなど）だけを章の頭に集める。"""
+    """章を途中の小節から始める台本を out に書く。それより前の手順は、残るもの（光、色、画、カメラなど）だけを章の頭に集める。
+    集めなかった手順（その時だけのもの、崩れ、章の頭でない場面）を返す。"""
     with open(path, encoding="utf-8") as f:
         lines = f.read().splitlines()
-    head, rest, o, flow, inside, found = [], [], [], None, False, False
+    head, rest, o, lost, flow, inside, found = [], [], [], [], None, False, False
 
     def flush():
         o.extend(x for _b, x in sorted(head, key=lambda y: y[0]))
@@ -97,9 +98,14 @@ def midway(path, chapter, bar, out):
                 ln = "  " + " ".join(w)
         if inside and v == "bar" and len(w) > 2:
             b, s = num(w[1]), " ".join(w[2:])
+            if w[2].lower() == "clock" and len(w) > 4 and b + num(w[4]) <= bar:
+                s = " ".join(w[2:4])                      # 小節をかけて動かすテンポは、動き終わった形で
             if b >= bar:
                 rest.append(f"    {form}bar {b - bar:g} {s}")
-            elif w[2].lower() not in ONCE:
+            elif w[2].lower() in ONCE and not (b == 0 and w[2].lower() == "scene"):
+                if form != "trio ":
+                    lost.append(f"{b:g} 小節 {s}")
+            else:
                 head.append((b, f"    {form}bar 0 " + re.sub(r" t=[\d.]+", "", s)))
         elif inside and v == "every" and len(w) > 2:
             step, k, a, z = num(w[1]), 2, 0.0, None
@@ -118,6 +124,7 @@ def midway(path, chapter, bar, out):
         raise RuntimeError(f"章がない：{chapter}")
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(o) + "\n")
+    return lost
 
 
 if __name__ == "__main__":

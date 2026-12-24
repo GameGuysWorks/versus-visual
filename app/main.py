@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """上演の舞台（UZDoom）の、画だけを直して見る。
 
     py app/main.py [--chapter c3]       組んで窓で動かし、ブラウザに操作盤を開く（start.bat と同じ）
@@ -13,7 +12,10 @@
                                         1 枚を描くのにかかる時間を測って閉じる（直す前と後で比べる）
 
     上の 4 つに足せるもの：
-      --bar 64                          章の途中の小節から（それより前の光・色・画・カメラは、そろえてから始める）
+      --bar 64                          章の途中の小節から（それより前の光・色・画・カメラは、そろえてから始める。崩れと場面は
+                                        やり直さず、飛ばしたものを知らせる）。秒は、この小節の頭が聞こえた時から数える
+      --tag 前                          写真の名前の頭に付ける（直す前と後を別の名前で残す）
+      --vs 前                           その名前で撮ってある同じ写真を左に並べて、1 枚にする
       --do "scene 名前" --do "light hall 96 & comp on 1"
                                         始まってすぐに台本の手順を行う（章に入れる前の場面や手順を試す。--do だけなら --at の写真）
 
@@ -190,18 +192,18 @@ class App:
                 self.rebuild()
 
 
-def sheet(files, out):
-    """写真を 1 枚に並べる（Pillow があれば）。"""
+def sheet(files, out, cols=0):
+    """写真を 1 枚に並べる（Pillow があれば）。提案メモにそのまま置ける大きさに。"""
     try:
         from PIL import Image
     except ImportError:
         return None
     im = [Image.open(f).convert("RGB") for f in files]
-    w, h, n = 640, 360, 1 if len(im) == 1 else 2 if len(im) < 5 else 3
+    w, h, n = 640, 360, cols or (2 if len(im) < 5 else 3)
     s = Image.new("RGB", (w * n, h * -(-len(im) // n)))
     for i, x in enumerate(im):
         s.paste(x.resize((w, h)), (i % n * w, i // n * h))
-    s.save(out)
+    s.save(out, quality=85)
     return out
 
 
@@ -237,7 +239,9 @@ def photos(app, a):
     mid = B.CUES
     if a.bar and ch:
         mid = os.path.join(B.OUT, "cues-midway.txt")
-        cues.midway(B.CUES, ch, a.bar, mid)
+        lost = cues.midway(B.CUES, ch, a.bar, mid)
+        if lost:
+            print(f"飛ばした手順（{a.bar:g} 小節より前の、その時だけのもの）：" + "、".join(lost[-8:]))
     # 測るときは、35 コマ／秒の止めと画面の同期を外して、描けるだけ描かせる
     u.start(sets("cl_capfps 0 vid_vsync 0 vid_maxfps 0".split()) if a.perf else (), cues=mid)
     if not u.ready() or not u.playing():
@@ -245,14 +249,20 @@ def photos(app, a):
         sys.exit("UZDoom が始まらない：\n" + "\n".join(app.errors or ["build/log-visual.txt を見る"]))
     time.sleep(0.5)
     if ch:
+        u.state.pop("/fc85/bar", None)
         u.send(f"fc85flow vs2 {ch}")
         t = time.monotonic()
-        while u.chapter() != ch and time.monotonic() - t < 8:
-            time.sleep(0.02)
+        while (u.chapter() != ch or not u.get("bar")) and time.monotonic() - t < 12:    # 章の頭の小節が聞こえるまで
+            time.sleep(0.01)
         if u.chapter() != ch:
             u.stop()
             sys.exit(f"章がない：{ch}")
     t0, got = time.monotonic(), []
+
+    def shoot(n):
+        """1 枚撮る。章の中なら、撮った時の小節（0 から数える）も。"""
+        p = u.photo(f"{a.tag + '-' if a.tag else ''}{name}-{n}")
+        got.append((n, p, f"（{a.bar + u.get('bar', 1) - 1:g} 小節目）" if ch else ""))
     for s in a.do:
         u.do(s)
     name = (ch or "free") + (f"-b{a.bar:g}" if a.bar else "")
@@ -270,23 +280,27 @@ def photos(app, a):
         for n in a.still.split(","):
             u.send("fc85cam " + n)
             time.sleep(0.6)
-            got.append((n, u.photo(f"{name}-{n}")))
+            shoot(n)
     else:
         for s in sorted(float(x) for x in a.at.split(",")):
             time.sleep(max(0, t0 + s - time.monotonic()))
-            got.append((f"{s:g}s", u.photo(f"{name}-{s:g}s")))
+            shoot(f"{s:g}s")
     u.stop()
     faults()
-    fs = []
-    for n, p in got:
+    fs, head = [], a.tag + "-" if a.tag else ""
+    for n, p, where in got:
         if p:
-            fs.append(p)
-            print("build/shots/" + os.path.basename(p))
-    s = sheet(fs, os.path.join(B.OUT, "shots", f"{name}-sheet.png")) if len(fs) > 1 else None
+            print("build/shots/" + os.path.basename(p) + where)
+            old = os.path.join(B.OUT, "shots", f"{a.vs}-{name}-{n}.png")
+            if a.vs and not os.path.isfile(old):
+                print(f"  前の写真がない：build/shots/{os.path.basename(old)}（--tag {a.vs} で撮る）")
+            fs += [old, p] if a.vs and os.path.isfile(old) else [p]
+    s = sheet(fs, os.path.join(B.OUT, "shots", f"{head}{name}-sheet.jpg"), 2 if a.vs else 0) if len(fs) > 1 else None
     if s:
         print("build/shots/" + os.path.basename(s))
-    if len(fs) < len(got):
-        sys.exit(f"撮れなかった写真 {len(got) - len(fs)}")
+    bad = sum(p is None for _n, p, _w in got)
+    if bad:
+        sys.exit(f"撮れなかった写真 {bad}")
 
 
 def main():
@@ -305,6 +319,8 @@ def main():
     ap.add_argument("--perf", metavar="章")
     ap.add_argument("--bar", type=float, default=0, metavar="小節")
     ap.add_argument("--do", action="append", default=[], metavar="手順")
+    ap.add_argument("--tag", default="", metavar="名前")
+    ap.add_argument("--vs", default="", metavar="名前")
     a = ap.parse_args()
     app = App(a.uz_port, 0.0 if a.mute else 1.0)
     if a.shots or a.still or a.film or a.perf or a.do:

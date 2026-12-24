@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """共同開発者に渡す zip を作る：コミットしたファイルの全部と runtime/（組んだ UZDoom とそのソースの差分、Freedoom、ROM）。
 
     py tools/pack.py [--dirty] [--release]      build/pack/versus-visual-<日付>-<版>.zip

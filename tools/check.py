@@ -1,8 +1,8 @@
-#!/usr/bin/env python3
 """渡す前の確かめ：構文、JSON、UZDoom が ZScript と定義を読めるか、舞台が動いて台本に誤りがないか。
 
     py tools/check.py            全部（約 20 秒。UZDoom の窓が一度出る。音は出ない）
     py tools/check.py --quick    UZDoom を動かさない（1 秒）
+    py tools/check.py --uz-port 9295    ほかに同じものが動いているとき（main.py と同じ）
 """
 import ast
 import json
@@ -49,7 +49,8 @@ def main():
         except RuntimeError as x:
             bad.append(str(x))
         if not bad:
-            r = subprocess.run([sys.executable, "-B", os.path.join(ROOT, "app", "main.py"), "--shots", "c1", "--at", "3"],
+            r = subprocess.run([sys.executable, "-B", os.path.join(ROOT, "app", "main.py"), "--shots", "c1", "--at", "1",
+                                *(sys.argv[sys.argv.index("--uz-port"):][:2] if "--uz-port" in sys.argv else [])],
                                capture_output=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1"})
             with open(os.path.join(B.OUT, "log-visual.txt"), encoding="utf-8", errors="replace") as h:
                 log = h.read()

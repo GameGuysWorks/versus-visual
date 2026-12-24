@@ -19,7 +19,7 @@
 ## はじめに
 
 要るもの：Windows 10・11（64 bit）、Vulkan の動く GPU、Python 3.10 以上。あると良いもの：numpy（音の球の形と模様を直すとき）、
-Pillow（写真を 1 枚に並べる）、ffmpeg（映像を録る）。
+Pillow（写真を 1 枚に並べる。`py -m pip install pillow`）、ffmpeg（映像を録る）。
 
 1. [**versus-visual.zip を落とす**](https://github.com/GameGuysWorks/versus-visual/releases/latest/download/versus-visual.zip)（約 57 MB。いつもいちばん新しい版）。解く。
    git で取った人は、代わりにそのフォルダで `py tools/runtime.py fetch`（同じ zip から、組んだものだけを取り出す）。
@@ -107,6 +107,7 @@ git を使う人：枝を切ってコミットし、プルリクエスト（こ�
 |---|---|
 | 「Windows によって PC が保護されました」と出る | 署名のない個人の作ったものなので出る。zip を解く前に、zip の「プロパティ」で「許可する」を付けると出なくなる |
 | UZDoom の窓が出ない | `build/log-visual.txt` の終わりを見る。Visual C++ の再頒布可能パッケージ（x64）が要る |
+| `py …` で「python3 が見つからない」と出る | `py -3 …` にする |
 | 「ポートを開けない」 | もう 1 つ動いている。前の黒い窓を閉じる |
 | 画がカクつく | UZDoom の窓を小さくする。ほかの重いアプリを閉じる |
 | 直したのに変わらない | 操作盤の右下の知らせと、上の赤い欄を見る。「組み直す」で始めから |

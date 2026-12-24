@@ -66,6 +66,21 @@
 #   view 型|型,型,…|next|prev|again [席]（FC85VS の fc85 の画の型。型,型,… は並びの中で今の次）
 #   wait 秒 | wait walk | wait cam | wait cue（fc85go を待つ）| scene 名前（ほかの場面へ）
 #
+# 対戦の舞台の手順（FC85VS。上のものに足して使える）
+#   光：tint 組 RRGGBB [t=秒]（光の色）| tint 組 turn 色 色（番の席の色を追う）| pulse 組 特徴 量 | pulse 組 off（音や拍で明るむ。
+#     特徴は oscmap と同じ：kick・low・mid・high・level・beat・bar など）| blackout 拍 [組]（その間だけ消す。既定は dark）|
+#     white（画面を一瞬白く）
+#   画：viz on|off [秒] [x= y= z= radius= wobble= spin= look=] | viz set 鍵=値…（音の球）| comp on|off [秒]（画面の崩れ。値は
+#     compmap）| comp base 掛かり [名前=値…]（いつも乗せる分）| logo [秒] | logo off [秒] | osc on|off（oscmap を外へ）
+#   線：lane 線 拍（ボタンの線を、次の拍の頭からその拍の数だけ）| dial つまみ 0〜1（つまみの線）| bends off（みな外す）|
+#     target next|all|aux|ring（曲げる相手）| pattoggle 席|ring 型（ベンドの型を入れ切り）
+#   いつ・どれを：atbar 手順…（次の小節の頭で）| choose 鍵 [idle=小節] 手順 | 手順 | …（並びから 1 つ。みな使うまで同じものを
+#     選ばない。idle は、操る人の手がその小節の間空いているときだけ。中の & は続けて行う）| vchoose（画の手順用。聞こえている
+#     所で）| turn 鍵 next|prev 手順 | 手順 | …（呼ぶたびに次の 1 つ）
+#   VJ：vjview 型|型,型,…|next|prev|chapter（VJ が選ぶ画の型）| vjface next|名前（ボタンの面）
+#   始まりと終わり：go・finish（▶・◀ の長押しと同じ）| show 名前・setupend・room 語…・sound 名前 [大きさ]（始まりと終わりの
+#     場面が使う。章には書かない）
+#
 # 座標のめやす（stage.py）：倉庫 x -1600〜-256、通路 y -160〜160。扉 x -136〜-120（タグ 20）。
 # 試験室 x 0〜896。卓の画面の中心 (448, 456, 62)、人が卓につく所 (448, 380) 北向き。大きな画面の中心 (904, 0, 160)。
 # 試験盤のスイッチ n の中心 (80n+80, -456, 88)（n = 1〜8）。
