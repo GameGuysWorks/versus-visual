@@ -1325,6 +1325,11 @@ class FC85Cues play
 			turnKey.Push(st.args[0]);
 			turnAt.Push(0);
 		}
+		if (st.args[1] ~== "at")          // turn 鍵 at 番号：流れが替えたので、次に押したらその番号（0 から）の次へ
+		{
+			turnAt[k] = max(st.args[2].ToInt(), 0);
+			return;
+		}
 		turnAt[k] = (turnAt[k] + (st.args[1] ~== "prev" ? p.Size() - 1 : 1)) % p.Size();
 		DoSteps(p[turnAt[k]], h);
 	}

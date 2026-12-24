@@ -19,7 +19,7 @@
 //         fixed            いつも薄く
 //         value            つまみの値で明るく（VJ の卓で vjturn なら積んだ値）
 //         center           つまみの真ん中から離れるほど明るく（z のように真ん中が 0 のもの）
-//         press            薄く、押すと 0.3 秒明るく
+//         press [CC]       薄く、押すと 0.3 秒明るく。CC を書けば、SNN のそのつまみが上がっている間は中くらいに
 //         toggle [on]      押すたびに入れ切り（on は始めが入）。入は明るく色、切は薄く（色2 があれば色2 で明るく）
 //         cycle 数         押すたびに 0〜数−1 を回る。0 は薄く、だんだん明るく、最後は色2
 //         radio 組 [on]    組の中で最後に押したものを明るく
@@ -365,7 +365,11 @@ class FC85Led play
 			int dv = abs(v - 64);
 			return dv < 8 ? 1 : dv < 40 ? 2 : 3;
 		}
-		if (m == "press") return level.maptime - e.pressTic < TICRATE * 3 / 10 && e.pressTic > 0 ? 3 : 1;
+		if (m == "press")
+		{
+			if (level.maptime - e.pressTic < TICRATE * 3 / 10 && e.pressTic > 0) return 3;
+			return e.args.Size() && SnnValue(e.args[0].ToInt()) >= 64 ? 2 : 1;
+		}
 		if (m == "toggle")
 		{
 			if (e.state) return 3;
