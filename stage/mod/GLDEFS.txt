@@ -1,4 +1,4 @@
-// 画面の後処理（DR-020 [P]）：コンポジットの映像信号らしい崩れ（shaders/fc85comp.fp）。台本の手順 comp で出し入れし、
+// 画面の後処理（DR-020 [P]）：コンポジットの映像信号らしい質感の近似（shaders/fc85comp.fp。部屋なしのときだけ。DR-044）。台本の手順 comp で出し入れし、
 // 値は台本の compmap の行で音と崩れから決める（zscript/fc85_viz.zs の FC85Comp）
 HardwareShader PostProcess scene
 {
@@ -6,9 +6,6 @@ HardwareShader PostProcess scene
 	Shader "shaders/fc85comp.fp" 330
 	Uniform float amount
 	Uniform float noise
-	Uniform float jitter
-	Uniform float tear
-	Uniform float roll
 	Uniform float hum
 	Uniform float chroma
 	Uniform float dots

@@ -312,9 +312,11 @@ class FC85OscOut play
 	}
 }
 
-// 画面の後処理 fc85comp（GLDEFS、shaders/fc85comp.fp）：台本の compmap 名前 特徴 [番号] 下 上 の行で、コンポジットの
-// 崩れの値（noise・jitter・tear・roll・hum・chroma）を音と崩れから決める（同じ名前の行は足す）。roll は流れる速さ
-// （1 秒に何画面）で、ここで積む。速さが落ちると、画は次の画面の頭へ寄って止まる（垂直の同期が戻る）。
+// 画面のコンポジットの映像信号：台本の compmap 名前 特徴 [番号] 下 上 の行で、値（noise・jitter・tear・roll・hum・chroma）を
+// 音と崩れから決める（同じ名前の行は足す）。客席に見せる画では、値を部屋（Godot）へ渡し、部屋の側が画面の全部を回路の計算
+// （CompositeSim）に通す（trials/godot/demo/comp_sim.gd。値と回路の対応もそこ。DR-044）。roll は 1 秒に流れる画面の数（受像機の
+// 垂直の発振が画より速い分）。部屋がなければ、質感だけの近似 fc85comp（GLDEFS、shaders/fc85comp.fp）を DOOM の画に重ねる
+// （同期の崩れ jitter・tear・roll は、回路の計算がないので出ない）。
 // 台本の手順 comp on|off [秒] で出し入れする（掛かり amount を秒をかけて変える）。comp base 掛かり [名前=値 …] は、いつも薄く
 // 乗せておく分（DR-032）：off の間もこの掛かりと値は残り、on の間は、名前ごとに音と崩れの値と大きい方を使う（崩れの強さは
 // 変わらない）
@@ -324,7 +326,6 @@ class FC85Comp play
 	bool enabled;
 	double amtFrom, amtTo;
 	int amtT0, amtTics;
-	double rollPos;
 	double baseAmt, baseDots;   // いつも乗せておく分
 	double baseVals[6];
 	double vjAmt;      // VJ の卓の崩れ（台本の comp と大きい方。fc85_vj.zs）
@@ -376,7 +377,6 @@ class FC85Comp play
 		{
 			FC85.RoomComp(0, 0, 0, 0, 0, 0, 0, 0);
 			Enable(false);
-			rollPos = 0;
 			return;
 		}
 		static const String names[] = { "noise", "jitter", "tear", "roll", "hum", "chroma" };
@@ -390,27 +390,14 @@ class FC85Comp play
 				if (m.addr ~== names[k]) vals[k] += m.lo + (m.hi - m.lo) * clamp(feat.Feature(m, cues, perf), 0., 1.);
 		}
 		for (int k = 0; k < 6; k++) vals[k] = max(vals[k] * hit / amt, baseVals[k]) + vjDirect[k];
-		// 流れ：速さを積む。遅くなったら近い画面の頭へ寄せる
-		double speed = vals[3];
-		if (abs(speed) > 0.05) rollPos += speed / TICRATE;
-		else
-		{
-			double f = rollPos - floor(rollPos);
-			if (f < 0.5) rollPos -= min(f, 0.06);
-			else rollPos += min(1 - f, 0.06);
-		}
-		rollPos -= floor(rollPos);
-		for (int k = 0; k < 6; k++) vals[k] = clamp(vals[k], 0., k == 1 ? 2. : 1.);
+		for (int k = 0; k < 6; k++) vals[k] = clamp(vals[k], 0., k == 3 ? 8. : k == 1 ? 2. : 1.);
 		double dots = clamp(baseDots, 0., 1.);
-		// 部屋（Godot）が画面を出していれば、後処理は部屋の側が画面の全部に掛ける（DR-040）。DOOM の側では掛けない
-		bool there = FC85.RoomComp(amt, vals[0], vals[1], vals[2], rollPos, vals[4], vals[5], dots);
+		// 部屋（Godot）が画面を出していれば、部屋の側が画面の全部を回路に通す（DR-040・DR-044）。DOOM の側では掛けない
+		bool there = FC85.RoomComp(amt, vals[0], vals[1], vals[2], vals[3], vals[4], vals[5], dots);
 		Enable(!there);
 		if (there) return;
 		PPShader.SetUniform1f(SHADER, "amount", amt);
 		PPShader.SetUniform1f(SHADER, "noise", vals[0]);
-		PPShader.SetUniform1f(SHADER, "jitter", vals[1]);
-		PPShader.SetUniform1f(SHADER, "tear", vals[2]);
-		PPShader.SetUniform1f(SHADER, "roll", rollPos);
 		PPShader.SetUniform1f(SHADER, "hum", vals[4]);
 		PPShader.SetUniform1f(SHADER, "chroma", vals[5]);
 		PPShader.SetUniform1f(SHADER, "dots", dots);

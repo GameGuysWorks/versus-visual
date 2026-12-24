@@ -1,7 +1,7 @@
 {
  "project": "visual",
  "base": {
-  "ingame-emulation": "2482dc9b376eeefe8afb75c90e744ee50cb3213d"
+  "ingame-emulation": "4c2a34851666fe21d65e13e740aee1f1908c01ed"
  },
  "note": "写したファイルの元の版（ingame-emulation の tools/split.py が書く。手で直さない）",
  "files": {
@@ -38,7 +38,7 @@
   "stage/mod/GLDEFS.txt": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/GLDEFS.txt",
-   "sha256": "9695f7f1cf556475ed846a804f5fa23a9dad8e23bc49de41af3b36432c32b70f"
+   "sha256": "92e8392fe11f9e5a193715dfbd99f85b56cca08c9ad2e0824d511ec7439bb4d4"
   },
   "stage/mod/KEYCONF": {
    "repo": "ingame-emulation",
@@ -63,7 +63,7 @@
   "stage/mod/fc85cues-vs.txt": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/fc85cues-vs.txt",
-   "sha256": "14264f3d844f53abaf523e922d0b4221620545dfa79d57f0448a31278719ea46"
+   "sha256": "92134520494a8f7d2c57efbb6be65d4e59e775093e5f057f58f9d2e2ef9b1dd9"
   },
   "stage/mod/fc85cues.txt": {
    "repo": "ingame-emulation",
@@ -573,7 +573,7 @@
   "stage/mod/shaders/fc85comp.fp": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/shaders/fc85comp.fp",
-   "sha256": "d40043b25302af2450975842826cd5706d38c2e8692158427b82d5574e8a21f5"
+   "sha256": "a5255107faaa85f799a01d32f22981eb1b6edbf351b7ca2dcccc96b6be4a0dd3"
   },
   "stage/mod/shaders/fc85metal.fp": {
    "repo": "ingame-emulation",
@@ -928,7 +928,7 @@
   "stage/mod/zscript/fc85_viz.zs": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/zscript/fc85_viz.zs",
-   "sha256": "3bc240922482de29164f4cf4c57b6c940554a126709bb9495a958628a6deb790"
+   "sha256": "1961bed9b97c867b372a9460e885fa671da9068c5f1102cd42749196f9f3a376"
   },
   "stage/mod/zscript/fc85_vj.zs": {
    "repo": "ingame-emulation",
