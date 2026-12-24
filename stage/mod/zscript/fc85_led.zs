@@ -30,6 +30,7 @@
 //         cancel           次の章が決まって待っている間だけ明るく（取り消せる）
 //         part チャンネル   SNN がその部（MIDI のチャンネル 1〜16）の音を出すたびに光る。押すたびに入れ切り、止めている間は色2
 //         genre 番号 [on]  SNN のジャンルの混ざり：つまみの値か、手順 snn note 番号 で選んだもの。いちばん多いものを明るく
+//         front CC         粒の区間（live.py の bloom）：押すたびに入れ切り、手順 snn cc CC 値 でも替わる。開いているほど明るく
 //         with 線…         その線かつまみの線のどれかが効いている間だけ、つまみの値で明るく（ほかは薄く）
 //         gate 名前        値だけのつまみの線（刻み）の速さで点滅。0 なら薄く
 //         pat 席|ring 型   その席（ring は輪の動いている席のどれか）でその型が走っていれば明るく
@@ -80,6 +81,8 @@ class FC85LedDef play
 	int state;              // toggle・cycle・radio の今
 	int pressTic;           // 最後に押した tic
 	int line;
+
+	int Cc() { return args.Size() ? args[0].ToInt() : -1; }   // front の CC
 }
 
 class FC85Led play
@@ -282,7 +285,8 @@ class FC85Led play
 
 	void SnnCc(int cc, int v)
 	{
-		for (int k = 0; k < defs.Size(); k++) if (defs[k].mode == "genre" && defs[k].num == cc) defs[k].w = v / 127.;
+		for (int k = 0; k < defs.Size(); k++)
+			if (defs[k].mode == "genre" ? defs[k].num == cc : defs[k].mode == "front" && defs[k].Cc() == cc) defs[k].w = v / 127.;
 		for (int i = 0; i < devs.Size(); i++) if (devs[i].kind == "xl") devs[i].last[cc] = v;   // 流れが動かしたつまみも、その値の明るさに
 	}
 
@@ -299,6 +303,12 @@ class FC85Led play
 	{
 		e.pressTic = level.maptime;
 		if (e.mode == "toggle" || e.mode == "part") e.state = e.state ? 0 : 1;
+		else if (e.mode == "front")
+		{
+			let hh = FC85Handler(EventHandler.Find("FC85Handler"));
+			if (hh && hh.cues) hh.cues.MorphTouch(e.Cc());
+			SnnCc(e.Cc(), e.w >= 0.5 ? 0 : 127);
+		}
 		else if (e.mode == "cycle") e.state = (e.state + 1) % max(1, e.args.Size() ? e.args[0].ToInt() : 2);
 		else if (e.mode == "radio")
 		{
@@ -417,6 +427,7 @@ class FC85Led play
 			double u = sum > 0 ? e.w / sum : 0;
 			return u < 0.05 ? 1 : u < 0.45 ? 2 : 3;
 		}
+		if (m == "front") return e.w < 0.05 ? 1 : e.w < 0.75 ? 2 : 3;
 		if (m == "with")
 		{
 			bool act = false;
