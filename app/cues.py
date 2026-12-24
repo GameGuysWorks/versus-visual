@@ -66,6 +66,60 @@ def load(path):
     return o
 
 
+# その時だけのもの（途中から始めるときは、前の分をやらない）
+ONCE = {"white", "black", "blackout", "lane", "choose", "vchoose", "turn", "hit", "say", "atbar", "glitch", "fix"}
+
+
+def midway(path, chapter, bar, out):
+    """章を途中の小節から始める台本を out に書く。それより前の手順は、残るもの（光、色、画、カメラなど）だけを章の頭に集める。"""
+    with open(path, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    head, rest, o, flow, inside, found = [], [], [], None, False, False
+
+    def flush():
+        o.extend(x for _b, x in sorted(head, key=lambda y: y[0]))
+        o.extend(rest)
+        head.clear()
+        rest.clear()
+    for ln in lines:
+        w = ln.split("#")[0].split()
+        form = w.pop(0) + " " if w and w[0] in ("duo", "trio") else ""
+        v = w[0].lower() if w else ""
+        top = bool(ln) and not ln[0].isspace()
+        if v == "flow" and top:
+            flow = w[1]
+        if v == "chapter" or v == "end" and top:
+            flush()
+            inside = v == "chapter" and flow == "vs2" and w[1] == chapter
+            found |= inside
+            if inside:
+                w[2] = f"{max(num(w[2]) - bar, 1):g}"
+                ln = "  " + " ".join(w)
+        if inside and v == "bar" and len(w) > 2:
+            b, s = num(w[1]), " ".join(w[2:])
+            if b >= bar:
+                rest.append(f"    {form}bar {b - bar:g} {s}")
+            elif w[2].lower() not in ONCE:
+                head.append((b, f"    {form}bar 0 " + re.sub(r" t=[\d.]+", "", s)))
+        elif inside and v == "every" and len(w) > 2:
+            step, k, a, z = num(w[1]), 2, 0.0, None
+            while k < len(w) and re.match(r"(from|until)=", w[k]):
+                x = num(w[k].split("=")[1])
+                a, z = (x, z) if w[k][0] == "f" else (a, x)
+                k += 1
+            while a < bar:
+                a += step
+            if z is None or z > a:
+                rest.append(f"    {form}every {step:g} from={a - bar:g}" + ("" if z is None else f" until={z - bar:g}") + " " + " ".join(w[k:]))
+        else:
+            o.append(ln)
+    flush()
+    if not found:
+        raise RuntimeError(f"章がない：{chapter}")
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(o) + "\n")
+
+
 if __name__ == "__main__":
     import json
     import sys

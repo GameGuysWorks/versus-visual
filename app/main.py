@@ -9,6 +9,13 @@
                                         章の頭から映像（音なし）を build/film/ に録って閉じる（ffmpeg が PATH に要る）
     py app/main.py --still vs_low,vs_top [--chapter c6]
                                         カメラのショットごとに写真を撮って閉じる
+    py app/main.py --perf c6 [--seconds 20]
+                                        1 枚を描くのにかかる時間を測って閉じる（直す前と後で比べる）
+
+    上の 4 つに足せるもの：
+      --bar 64                          章の途中の小節から（それより前の光・色・画・カメラは、そろえてから始める）
+      --do "scene 名前" --do "light hall 96 & comp on 1"
+                                        始まってすぐに台本の手順を行う（章に入れる前の場面や手順を試す。--do だけなら --at の写真）
 
 動かしている間は、保存すると自動で効く：台本（stage/mod/fc85cues-vs.txt）は読み直し、ほかのファイルは組み直して UZDoom を
 入れ替え、同じ章の頭から続ける。ZScript などに誤りがあれば、入れ替えずに知らせる。
@@ -26,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build as B  # noqa: E402
 import cues  # noqa: E402
 import server  # noqa: E402
-from uz import Uz  # noqa: E402
+from uz import Uz, sets  # noqa: E402
 
 
 def stamps():
@@ -198,17 +205,45 @@ def sheet(files, out):
     return out
 
 
+def faults():
+    """台本の誤り（ないショット、読めない手順など）を出す。写真だけを見ていると気づかないので。"""
+    with open(os.path.join(B.OUT, "log-visual.txt"), encoding="utf-8", errors="replace") as f:
+        for x in dict.fromkeys(re.findall(r"fc85 台本 \d+ 行.*", f.read())):
+            print("台本の誤り：" + x)
+
+
+def perf(u, name, seconds):
+    """描けるだけ描かせて、1 枚の時間を測る。"""
+    time.sleep(1)
+    u.send("fc85stat reset")
+    time.sleep(seconds)
+    u.send("fc85stat")
+    time.sleep(0.5)
+    u.stop()
+    with open(os.path.join(B.OUT, "log-visual.txt"), encoding="utf-8", errors="replace") as f:
+        x = [dict(re.findall(r"(\w+)=([\d.]+)", s)) for s in f if s.startswith("fc85stat:")]
+    if len(x) < 2 or "p99" not in x[-1]:
+        sys.exit("測れなかった（build/log-visual.txt）")
+    s = x[-1]
+    print(f"{name}：1 枚に平均 {s['display_ms']} ms、遅い方の 1% で {s['p99']} ms（この PC。直す前と後で比べる）")
+
+
 def photos(app, a):
     """写真を撮って閉じる。"""
     u = app.uz
     u.volume = 0
+    ch = a.shots or a.film or a.perf or a.chapter
     B.build()
-    u.start()
+    mid = B.CUES
+    if a.bar and ch:
+        mid = os.path.join(B.OUT, "cues-midway.txt")
+        cues.midway(B.CUES, ch, a.bar, mid)
+    # 測るときは、35 コマ／秒の止めと画面の同期を外して、描けるだけ描かせる
+    u.start(sets("cl_capfps 0 vid_vsync 0 vid_maxfps 0".split()) if a.perf else (), cues=mid)
     if not u.ready() or not u.playing():
         u.stop()
         sys.exit("UZDoom が始まらない：\n" + "\n".join(app.errors or ["build/log-visual.txt を見る"]))
     time.sleep(0.5)
-    ch = a.shots or a.film or a.chapter
     if ch:
         u.send(f"fc85flow vs2 {ch}")
         t = time.monotonic()
@@ -218,29 +253,36 @@ def photos(app, a):
             u.stop()
             sys.exit(f"章がない：{ch}")
     t0, got = time.monotonic(), []
+    for s in a.do:
+        u.do(s)
+    name = (ch or "free") + (f"-b{a.bar:g}" if a.bar else "")
+    if a.perf:
+        return perf(u, name, a.seconds)
     if a.film:
         import shot
         os.makedirs(os.path.join(B.OUT, "film"), exist_ok=True)
-        ok = shot.film(u.p.pid, os.path.join(B.OUT, "film", ch + ".mp4"), a.seconds)
+        ok = shot.film(u.p.pid, os.path.join(B.OUT, "film", name + ".mp4"), a.seconds)
         u.stop()
-        return print(f"build/film/{ch}.mp4") if ok else sys.exit("録れなかった")
+        faults()
+        return print(f"build/film/{name}.mp4") if ok else sys.exit("録れなかった")
     if a.still:
         time.sleep(1)
         for n in a.still.split(","):
             u.send("fc85cam " + n)
             time.sleep(0.6)
-            got.append((n, u.photo(f"{ch or 'free'}-{n}")))
+            got.append((n, u.photo(f"{name}-{n}")))
     else:
         for s in sorted(float(x) for x in a.at.split(",")):
             time.sleep(max(0, t0 + s - time.monotonic()))
-            got.append((f"{s:g}s", u.photo(f"{ch or 'free'}-{s:g}s")))
+            got.append((f"{s:g}s", u.photo(f"{name}-{s:g}s")))
     u.stop()
+    faults()
     fs = []
     for n, p in got:
         if p:
             fs.append(p)
             print("build/shots/" + os.path.basename(p))
-    s = sheet(fs, os.path.join(B.OUT, "shots", f"{ch or 'free'}-sheet.png")) if len(fs) > 1 else None
+    s = sheet(fs, os.path.join(B.OUT, "shots", f"{name}-sheet.png")) if len(fs) > 1 else None
     if s:
         print("build/shots/" + os.path.basename(s))
     if len(fs) < len(got):
@@ -260,9 +302,12 @@ def main():
     ap.add_argument("--film", metavar="章")
     ap.add_argument("--seconds", type=float, default=20)
     ap.add_argument("--still", metavar="ショット,…")
+    ap.add_argument("--perf", metavar="章")
+    ap.add_argument("--bar", type=float, default=0, metavar="小節")
+    ap.add_argument("--do", action="append", default=[], metavar="手順")
     a = ap.parse_args()
     app = App(a.uz_port, 0.0 if a.mute else 1.0)
-    if a.shots or a.still or a.film:
+    if a.shots or a.still or a.film or a.perf or a.do:
         return photos(app, a)
     try:
         srv = server.serve(app, a.port, a.lan)

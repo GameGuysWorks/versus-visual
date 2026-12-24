@@ -77,7 +77,10 @@ class Uz:
     def do(self, steps):
         """台本の手順（& でつないでよい）。1 つずつ送る。"""
         for s in steps.split("&"):
-            if s.strip():
+            w = s.split()
+            if len(w) > 1 and w[0].lower() == "scene":      # fc85do の scene は、場面の中の wait を飛ばす
+                self.send("fc85scene " + w[1])
+            elif w:
                 self.send("fc85do " + s.strip())
 
     def _recv(self):
@@ -101,7 +104,7 @@ class Uz:
     def alive(self):
         return self.p is not None and self.p.poll() is None
 
-    def start(self, extra=(), standby=False):
+    def start(self, extra=(), standby=False, cues=B.CUES):
         os.makedirs(os.path.join(OUT, "shots"), exist_ok=True)
         os.makedirs(os.path.join(OUT, "states"), exist_ok=True)
         r = lambda *p: os.path.join(RT, *p)  # noqa: E731
@@ -118,7 +121,7 @@ class Uz:
         a += sets(PLAIN) + sets(LOW) + sets(LOOK)
         # +set の値は、空白の所で切れる。解いた場所の道に空白があってもよいように、build/ からの相対の道で渡す
         rel = lambda p: os.path.relpath(p, OUT).replace(os.sep, "/")  # noqa: E731
-        a += ["+set", "fc85_cues", rel(B.CUES), "+set", "fc85_state_dir", "states", "+set", "fc85_media_dir", ".",
+        a += ["+set", "fc85_cues", rel(cues), "+set", "fc85_state_dir", "states", "+set", "fc85_media_dir", ".",
               "+set", "fc85_aux_cart", rel(r("fc85", "perform.bin")), "+set", "fc85_seq_file", rel(r("fc85", "mix.seq")), "+set", "fc85_duo", "1",
               "+set", "fc85_standby", "1" if standby else "0",
               "+set", "fc85_osc_port", str(self.port), "+set", "fc85_osc_out", f"127.0.0.1:{self.port + 1}",
