@@ -25,7 +25,8 @@
 <nav id="chapters" aria-label="章"></nav>
 <main>
   <section>
-    <h2>カメラ <small>今の章の組。次の拍で切る。今の枠をもう一度押すと、手を離して自動に戻る</small></h2>
+    <h2>画 <small>今の章の組。押すとすぐ替わって「手」になり、「自動」に戻すまで勝手には替わらない</small></h2>
+    <div class="chips tools handrow"><button id="hand" title="手と自動を行き来する。自動に戻すと、次の小節の頭で自動が切る">今は <b id="handText">自動</b></button><span id="src" class="chips" aria-label="混ぜる fc85 の画"></span></div>
     <div id="slots" class="grid8"></div>
     <div class="chips tools"><button id="fly" title="カメラを切り離して、UZDoom の窓の WASD とマウスで動かす。もう一度押すと戻る">飛んで探す</button><button id="campos" title="今のカメラの位置を、台本の key の行の形で知らせの欄に">今の位置を出す</button></div>
     <details><summary>全部のショット</summary><div id="shots" class="chips"></div></details>
@@ -33,7 +34,7 @@
     <div id="views" class="chips"></div>
     <h2>大きな画面</h2>
     <div id="big" class="chips"></div>
-    <h2>基板を叩く <small>押している間。拍の頭で入り、拍の頭で戻る</small></h2>
+    <h2>基板を叩く <small>押している間。拍の頭で入り、拍の頭で戻る。その間は fc85 の画が前に出て、自動のカメラは待つ</small></h2>
     <div id="wires" class="grid8"></div>
     <h2>画に重ねる・基板を曲げる</h2>
     <div id="knobs"></div>

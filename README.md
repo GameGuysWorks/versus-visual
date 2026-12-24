@@ -24,7 +24,7 @@ Pillow（写真を 1 枚に並べる。`py -m pip install pillow`）、ffmpeg（
 1. [**versus-visual.zip を落とす**](https://github.com/GameGuysWorks/versus-visual/releases/latest/download/versus-visual.zip)（約 57 MB。いつもいちばん新しい版）。解く。
    git で取った人は、代わりにそのフォルダで `py tools/runtime.py fetch`（同じ zip から、組んだものだけを取り出す）。
 2. `start.bat` を開く。UZDoom の窓とブラウザの操作盤（http://127.0.0.1:8795/）が出て、1 章から始まる。
-3. 章のボタンで好きな章へ。カメラの 8 つの枠、fc85 の画、基板を叩くボタン、つまみは、本番の VJ の卓と同じもの。
+3. 章のボタンで好きな章へ。8 つの枠、fc85 の画、基板を叩くボタン、つまみは、本番の VJ の卓と同じもの。枠を押すか混ぜ具合を動かすと「手」になり、「自動」に戻すまで勝手には替わらない。
 
 止めるときは、黒い窓で Ctrl+C を押す（窓を閉じたときは、UZDoom の窓も閉じる）。
 

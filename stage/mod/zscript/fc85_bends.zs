@@ -67,6 +67,7 @@ class FC85Bends play
 	bool wiresDirty;
 	String keysSent;
 	int lastTouch;          // 最後に線を触った tic（idle の見立て）
+	int lastPic;            // 画に出る線（先が pic）が最後に入っていた tic。つまみは回した tic（fc85_vj.zs が、曲げた画を前に出す）
 	int lastWire;           // 押した線（表示）
 	Array<String> made;     // 決めた層の名前（台本を読み直したら外す）
 
@@ -229,6 +230,7 @@ class FC85Bends play
 		d.vjNum = vjNum;
 		d.dirty = true;
 		if (d.kind != 2) lastTouch = level.maptime;
+		if (d.kind != 2 && d.to == "pic") lastPic = level.maptime;
 	}
 
 	// 全部を戻す（手順 bends off）
@@ -381,6 +383,8 @@ class FC85Bends play
 			pulseOff.Delete(i);
 		}
 		SendKeys(h);
+		for (int i = 0; i < cues.wires.Size(); i++)
+			if (cues.wires[i].to == "pic" && FC85.LaneSeats(cues.wires[i].name)) lastPic = level.maptime;
 	}
 
 	// 操る人の手もとの表示（fc85_feed.zs）：曲げる相手と、効いている線・つまみ

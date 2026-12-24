@@ -67,7 +67,7 @@ def load(path):
 
 
 # その時だけのもの（途中から始めるときは、前の分をやらない）
-ONCE = {"white", "black", "blackout", "lane", "choose", "vchoose", "turn", "hit", "say", "atbar", "glitch", "fix", "scene"}
+ONCE = {"white", "blackout", "lane", "choose", "vchoose", "turn", "hit", "say", "atbar", "glitch", "fix", "scene"}
 
 
 def midway(path, chapter, bar, out):

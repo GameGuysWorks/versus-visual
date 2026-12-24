@@ -9,6 +9,9 @@
 //   - ついていく（follow）：人の後ろについていく
 //   - 人の目（person）：人の目そのもの（プレイヤーの視点）
 // どの種類にも、look（点か人を見続ける）、sway（手持ちの揺れ）、fov、roll を足せる。
+//   - 画面の枠（layer）：カメラでなく、fc85 の画面だけの画（fc85_vj.zs の FC85Vj.Show。Director は使わない）
+// 止まらない動き（DR-050。DOOM の文法でも効く）：sweep は鍵の列を行って戻り続け、arc 度 秒 は look の点（回るなら中心）のまわりを
+// 左右に振れ続ける。使うたびに逆の側から始める。台本の cambeat 0〜1 で、この 2 つと回るカメラは拍に合わせて進む（拍の頭で速く）。
 // 切り替えは、切る（cut）か、blend= の秒で前のショットから混ぜる。
 
 class FC85Cam : Actor
@@ -47,6 +50,7 @@ class FC85Shot play
 	const KIND_ORBIT = 1;
 	const KIND_FOLLOW = 2;
 	const KIND_PERSON = 3;
+	const KIND_LAYER = 4;
 
 	const EASE_LINEAR = 0;
 	const EASE_SMOOTH = 1;
@@ -63,6 +67,10 @@ class FC85Shot play
 	double total;   // 鍵の列の長さ（秒）
 	int ease;
 	bool loop;
+	bool sweep;             // 行って戻り続ける
+	double arcAmp, arcSec;  // look の点のまわりの振れ（度）と 1 往復の秒
+	String layer;           // 画面の枠：映すもの（a、b、both、auto は出すたびに A・B を入れ替える）
+	int uses;               // 使った数（偶奇で始める側を替える）
 	double sway;
 	int look;
 	Vector3 lookAt;
@@ -115,6 +123,7 @@ class FC85ShotRun play
 	FC85Shot shot;
 	int startTic;
 	double clock;  // ショットの時刻（秒）。VJ の速さ（FC85Director.vjSpeed）を掛けて進める
+	int side;      // 0 か 1。止まらない動きの始める側
 	Vector3 fpos;  // ついていくときの今の位置
 	bool finit;
 	// DOOM の文法（fc85_cam_doom）：前の tic の向きと位置（回る速さの上限と、歩く上下の振れに使う）
@@ -137,6 +146,7 @@ class FC85Director play
 	int cycleTics, cycleNext, cycleIdx;
 	// VJ の卓（fc85_vj.zs）が掛ける画角とカメラの動きの速さ（0 は 1 とみなす）
 	double vjFov, vjSpeed;
+	double camBeat;   // 止まらない動きを拍に合わせて進める量（台本の cambeat）
 	// 飛ぶカメラ（fc85fly）：人の入力でカメラを動かし、fc85campos で key の行に写す
 	bool flying;
 	Vector3 flyPos;
@@ -162,6 +172,12 @@ class FC85Director play
 	void Init(Vector3 at)
 	{
 		if (!cam) cam = FC85Cam(Actor.Spawn("FC85Cam", at));
+	}
+
+	static double Arc(FC85ShotRun run)
+	{
+		let s = run.shot;
+		return s.arcAmp * sin(360 * run.clock / s.arcSec + 180 * run.side);
 	}
 
 	// ショットの t 秒の姿勢を o に
@@ -190,7 +206,8 @@ class FC85Director play
 			if (s.total > 0)
 			{
 				u = t / s.total;
-				if (s.loop) u -= floor(u);
+				if (s.sweep) u = 0.5 - 0.5 * cos(180 * (u + 0.2 + run.side));   // 動いている所から始める
+				else if (s.loop) u -= floor(u);
 				else u = dm > 0 ? clamp(u, 0., 1.) : Ease(s.ease, u);   // DOOM の文法では緩めない
 			}
 			double at = u * s.total;
@@ -232,7 +249,8 @@ class FC85Director play
 		}
 		else if (s.kind == FC85Shot.KIND_ORBIT)
 		{
-			double a = s.start + s.speed * t;
+			double a = s.start + (s.sweep && run.side ? -s.speed : s.speed) * t;
+			if (s.arcSec > 0) a += Arc(run);
 			pos = s.center + (s.radius * cos(a), s.radius * sin(a), s.height);
 			Vector3 d = s.center - pos;
 			ang = atan2(d.y, d.x);
@@ -254,6 +272,8 @@ class FC85Director play
 			pos = run.fpos;
 		}
 
+		if (s.arcSec > 0 && s.look == FC85Shot.LOOK_POINT && s.kind == FC85Shot.KIND_KEYS)
+			pos.xy = s.lookAt.xy + Actor.RotateVector(pos.xy - s.lookAt.xy, Arc(run));
 		if (s.look == FC85Shot.LOOK_POINT || (s.look == FC85Shot.LOOK_PERSON && mo) || s.kind == FC85Shot.KIND_FOLLOW)
 		{
 			Vector3 tgt = s.lookAt;
@@ -322,10 +342,11 @@ class FC85Director play
 	// from：道の時間の 0〜1 のどこから始めるか（卓の fc85cam の 2 つ目の語）
 	void Cut(FC85Shot s, double blend = 0, double from = 0)
 	{
-		if (!s) return;
+		if (!s || s.kind == FC85Shot.KIND_LAYER) return;
 		flying = false;
 		let r = new("FC85ShotRun");
 		r.shot = s;
+		r.side = s.uses++ & 1;
 		r.startTic = level.maptime - int(clamp(from, 0., 1.) * s.total * TICRATE + 0.5);
 		r.clock = (level.maptime - r.startTic) / double(TICRATE);
 		if (blend > 0 && cur)
@@ -423,6 +444,15 @@ class FC85Director play
 		usingCam = true;
 	}
 
+	// 止まらない動きの、拍の中の速さ（ならすと 1。拍の頭で 1 ＋ camBeat、次の拍の前で 1 − camBeat）
+	double Beat(FC85Shot s)
+	{
+		if (camBeat <= 0 || !(s.sweep || s.arcSec > 0 || s.kind == FC85Shot.KIND_ORBIT)) return 1;
+		double c = FC85.ClockHeard();
+		if (c < 0 || FC85.ClockBpm() <= 0) return 1;
+		return 1 + camBeat * (1 - 2 * (c / 24 - floor(c / 24)));
+	}
+
 	void Tick()
 	{
 		if (flying)
@@ -437,8 +467,8 @@ class FC85Director play
 			cycleNext = level.maptime + cycleTics;
 		}
 		double sp = vjSpeed > 0 ? vjSpeed : 1.;
-		if (cur) cur.clock += sp / TICRATE;
-		if (prev) prev.clock += sp / TICRATE;
+		if (cur) cur.clock += sp * Beat(cur.shot) / TICRATE;
+		if (prev) prev.clock += sp * Beat(prev.shot) / TICRATE;
 		if (cur) Apply(false);
 	}
 

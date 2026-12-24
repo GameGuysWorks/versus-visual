@@ -40,6 +40,7 @@
 //         face 名前        その面なら明るく
 //         view 型          fc85 の画がその型なら明るく（色2 があれば色2 で）、小節の頭を待つ間は点滅
 //         viewchap         fc85 の画が章のままなら明るく、VJ が替えている間は薄く
+//         hand             カメラか場面を手で持っていれば色2、すべて自動なら色 1（どちらも明るく。色で手と自動がわかる）
 //         slot 枠          VJ のカメラの組の枠（1〜8）：組にない枠は消し、今の枠は色2 で明るく（手で持つ間は色3）、待っている
 //                          枠は点滅、ほかは薄く
 //   ledname 名前 番号 文字…
@@ -472,14 +473,15 @@ class FC85Led play
 			if (h.cues.Queued("vjview " .. w)) return Blink() ? 3 : 1;
 			return h.cues.viewNow[4] == FC85Cues.ViewIndex(w) ? (e.alt.Length() ? 13 : 3) : 1;
 		}
-		if (m == "viewchap") return level.maptime < h.cues.viewHold ? 1 : e.alt.Length() ? 13 : 3;
+		if (m == "viewchap") return h.cues.viewHand ? 1 : e.alt.Length() ? 13 : 3;
+		if (m == "hand") return h.vj.hand || h.cues.viewHand ? 13 : 3;
 		if (m == "slot")
 		{
 			let vj = h.vj;
 			int k = (e.args.Size() ? e.args[0].ToInt() : 0) - 1;
 			if (!vj.bank || k < 0 || k >= vj.bank.shots.Size() || !h.cues.FindShot(vj.bank.shots[k])) return 0;
 			if (vj.pend && vj.pendSlot == k) return Blink() ? 3 : 0;
-			if (vj.slot == k) return vj.Holding() && !vj.pend && e.alt3.Length() ? 23 : e.alt.Length() ? 13 : 3;
+			if (vj.slot == k) return vj.hand && !vj.pend && e.alt3.Length() ? 23 : e.alt.Length() ? 13 : 3;
 			return 1;
 		}
 		return 1;
@@ -600,7 +602,7 @@ class FC85Led play
 	{
 		let vj = h.vj;
 		// 1 行目：今の面と、章の小節（今/目安）。2 行目：カメラの枠の役。3 行目：ショットと、手で持っているか
-		static const String roles[] = { "WIDE", "TWO", "SIDE A", "SIDE B", "SCREEN A", "SCREEN B", "BIG", "SPECIAL" };
+		static const String roles[] = { "WIDE", "TWO", "SIDE A", "SIDE B", "FC85 A", "FC85 B", "FC85 A+B", "SPECIAL" };
 		String a = h.bends.Face(h.cues).MakeUpper();
 		if (!a.Length()) a = "FC85 VJ";
 		int ns = h.cues.chap;
@@ -610,8 +612,8 @@ class FC85Led play
 			a = a .. " " .. ch.name.MakeUpper() .. (h.cues.NextState() == 3 ? " NEXT" : String.Format(" %d/%d", int(max(h.cues.chapBarNow, 0)) + 1, ch.bars));
 		}
 		String b = vj.slot >= 0 && vj.slot < 8 ? String.Format("CAM %d %s", vj.slot + 1, roles[vj.slot]) : "CAM -";
-		String c = h.director.cur && h.director.cur.shot ? h.director.cur.shot.name : "-";
-		if (vj.Holding()) c = c .. " HOLD";
+		let cs = vj.Current(h);
+		String c = (vj.hand ? "HAND " : "AUTO ") .. (cs ? cs.name : "-");
 		String s = a .. "|" .. b .. "|" .. c;
 		if (s == d.screen) return;
 		d.screen = s;

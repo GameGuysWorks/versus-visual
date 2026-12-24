@@ -6,9 +6,9 @@ let ws, def = null, st = null;
 const send = (o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const run = (s) => send({ t: 'do', s });
 
-const ROLE = ['引き', '二人', 'A の側', 'B の側', 'A の画面', 'B の画面', '大きな画面', '見せ物'];
+const ROLE = ['引き', '二人', 'A の側', 'B の側', 'fc85 の A の画', 'fc85 の B の画', '2 台の画', '見せ物'];
 const WIRE = { magenta: '赤紫に', cyan: '青緑に', wash: '色を飛ばす', unravel: '絵をほどく', kana: 'カナに', kanji: '漢字に', split: '横に割る', pour: '縦に流す' };
-const KNOB = { fov: ['寄る', 'sky'], speed: ['カメラの速さ', 'sky'], blend: ['切り替えを混ぜる', 'sky'], overlay: ['画面を重ねる', 'purple'], flash: ['拍の光', 'purple'], dim: ['暗く', 'purple'],
+const KNOB = { mix: ['DOOM ⇄ fc85', 'purple'], beatmix: ['拍で混ぜる', 'purple'], speed: ['カメラの速さ', 'sky'], fov: ['寄り（微調整）', 'sky'], blend: ['切り替えを混ぜる', 'sky'], flash: ['拍の光', 'purple'],
   tear: ['画面の裂け', 'amber'], noise: ['砂嵐', 'amber'], hum: ['うなり', 'amber'], comp: ['崩れ', 'amber'], vizsize: ['球の大きさ', 'teal'], wobble: ['球の歪み', 'teal'],
   hue: ['色を回す', 'red'], slide: ['横へずらす', 'red'], shake: ['絵を揺らす', 'red'], glyph: ['字の線', 'red'], howlpic: ['音を絵に', 'red'], tapgate: ['叩く刻み', 'red'], taptail: ['叩いた余韻', 'red'] };
 const VIEW = { desk: '卓', bars: '柱', ring: '輪', stripe: '縞', scope: '波', grid: '升', type: '字', wire: '線', echo: '残像', zoom: '拡大', road: '走る道', duel: '対決', rally: '打ち合い', dive: '潜る', drive: '走る', clash: 'ぶつかる', range: '荒れ地', tape: '録音の機械' };
@@ -56,6 +56,8 @@ function build() {
   $('viz').replaceChildren(chip('出す', '', () => run('viz on 1 radius=40 wobble=1 spin=20')), chip('消す', '', () => run('viz off 1')), ...def.looks.map((l) => chip(l, '', () => run(`viz set look=${l}`))));
   $('scenes').replaceChildren(...def.scenes.map((s) => chip(s.n, s.title, () => send({ t: 'scene', n: s.n }))));
   slots('');
+  $('hand').onclick = () => run('vj hand');
+  $('src').replaceChildren(...[['a', 'A'], ['b', 'B'], ['both', '2 台']].map(([c, t]) => chip(t, '', () => run('vj src ' + c), '混ぜる fc85 の画を選ぶ')));
 }
 
 let bankNow = null;
@@ -83,6 +85,7 @@ function state(s) {
   });
   slots(s.vj);
   document.querySelectorAll('#slots button').forEach((b) => b.classList.toggle('on', s.vj.split(/[ 　]+/).includes(b.dataset.s)));
+  const byHand = /VJ 手/.test(s.vj); $('hand').classList.toggle('hand', byHand); set($('handText'), 'textContent', byHand ? '手' : '自動');
   if (!$('vol').matches(':active')) set($('vol'), 'value', String(Math.round(s.vol * 100)));
   const rows = [['上演', SHOW[s.show] || '稽古'], ['次', s.next], ['カメラ', s.vj], ['ベンド', s.bend], ['場面', s.scene]].filter((r) => r[1]), key = JSON.stringify(rows);
   if ($('now').dataset.k !== key) { $('now').dataset.k = key; $('now').replaceChildren(...rows.flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b.replace(/\x1c(\[[^\]]*\]|.)/g, ''))])); }

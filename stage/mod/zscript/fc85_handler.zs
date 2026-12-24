@@ -28,8 +28,9 @@ class FC85Handler : EventHandler
 	FC85Bends bends; // 叩くベンド（fc85_bends.zs。台本の wire・dial・face）
 	FC85Feed feed;   // 上演の状態を操る人の手もとの表示へ（fc85_feed.zs。CVAR fc85_osc_out）
 	FC85Led led;     // 卓の LED（fc85_led.zs。台本の leddev・led・ledname、CVAR fc85_ctl_out）
-	// VJ の卓が重ねる画面の値（ui が読む）：大きな画面の画を全面に足す濃さ、拍の頭の白い光、暗く
-	double vjOverlay, vjFlash, vjDim;
+	// VJ の卓の画面の値（ui が読む）：DOOM と fc85 の画の混ぜ具合（fc85_vj.zs の Mix）、混ぜる fc85 の画（0 A、1 B、2 並べて）、拍の頭の白い光
+	double vjMix, vjFlash;
+	int vjSrc;
 
 	// 画面の暗転と、上下の黒い帯（ui が読む）
 	double fadeFrom, fadeTo, boxFrom, boxTo;
@@ -196,9 +197,7 @@ class FC85Handler : EventHandler
 			let s = cues.FindShot(arg);
 			if (s)
 			{
-				director.cycle.Clear();
-				director.Cut(s, 0, p.Size() > 2 ? p[2].ToDouble() : 0.);
-				vj.Manual(s, self);
+				vj.Manual(s, p.Size() > 2 ? p[2].ToDouble() : 0., self);
 			}
 			else Console.Printf(TEXTCOLOR_RED .. "fc85: ショット %s がない", arg);
 		}
@@ -230,6 +229,17 @@ class FC85Handler : EventHandler
 		}
 	}
 
+	// 席の画面を、x から幅 bw の帯の真ん中に、枠（画のない縁）の外を切って足す。size は 320×240 の画の全体の高さ。中身のある所は
+	// 横 42〜298、縦 26〜218 ほどなので、その真ん中 (170, 122) を帯の真ん中に合わせる
+	ui void Machine(int seat, double x, double bw, double size, double a)
+	{
+		TextureID tex = TexMan.CheckForTexture(seat ? "FC85SCR1" : "FC85SCRN", TexMan.Type_Any);
+		if (!tex.IsValid()) return;
+		double k = size / 240, h = Screen.GetHeight();
+		Screen.DrawTexture(tex, false, x + bw / 2 - 170 * k, h / 2 - 122 * k, DTA_DestWidthF, 320 * k, DTA_DestHeightF, size,
+			DTA_ClipLeft, int(x), DTA_ClipRight, int(x + bw), DTA_Alpha, a, DTA_LegacyRenderStyle, STYLE_Add);
+	}
+
 	override void RenderOverlay(RenderEvent e)
 	{
 		if (!stage) return;
@@ -248,13 +258,18 @@ class FC85Handler : EventHandler
 				Screen.DrawTexture(tex, false, (w - dw) / 2, bh, DTA_DestWidth, dw, DTA_DestHeight, dh, DTA_Alpha, ov,
 					DTA_LegacyRenderStyle, overAdd ? STYLE_Add : STYLE_Translucent);
 		}
-		if (vjOverlay > 0.002)
+		if (vjMix > 0.002)
 		{
-			// VJ：大きな画面の画（番の席。fc85big）を全面に足して重ねる
-			TextureID tex = TexMan.CheckForTexture("FC85BIG", TexMan.Type_Any);
-			if (tex.IsValid())
-				Screen.DrawTexture(tex, false, 0, 0, DTA_DestWidth, w, DTA_DestHeight, h, DTA_Alpha, vjOverlay,
-					DTA_LegacyRenderStyle, STYLE_Add);
+			// DOOM のカメラと fc85 の画を混ぜる（DR-050）。真ん中では両方がそのままの明るさで重なり、上げると DOOM が、下げると
+			// fc85 が退く
+			double doom = min(1., 2 * (1 - vjMix)), mach = min(1., 2 * vjMix);
+			if (doom < 0.998) Screen.Dim(0, 1 - doom, 0, 0, w, h);
+			if (vjSrc < 2) Machine(vjSrc, 0, w, h * 1.2, mach);
+			else
+			{
+				Machine(0, 0, w / 2, w * 0.5 / 0.84 * 0.75, mach);
+				Machine(1, w / 2, w - w / 2, w * 0.5 / 0.84 * 0.75, mach);
+			}
 		}
 		if (vjFlash > 0.002) Screen.Dim(0xFFFFFF, vjFlash * 0.6, 0, 0, w, h);   // VJ：拍の頭の白い光
 		if (box > 0)
@@ -264,7 +279,7 @@ class FC85Handler : EventHandler
 			Screen.Dim(0, 1, 0, 0, w, bh);
 			Screen.Dim(0, 1, 0, h - bh, w, bh);
 		}
-		double f = max(FadeAt(t), vjDim);   // VJ の暗くは暗転と大きい方
+		double f = FadeAt(t);
 		if (f > 0) Screen.Dim(0, f, 0, 0, w, h);
 		double lg = LogoAt(t);
 		if (lg > 0.002)

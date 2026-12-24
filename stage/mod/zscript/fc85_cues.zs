@@ -225,6 +225,7 @@ class FC85Cues play
 	Array<FC85Bank> banks;
 	String vjLight;
 	double vjTurn;      // VJ の卓のつまみを相対に読む倍（台本の vjturn。1 は絶対値のまま。fc85_vj.zs）
+	double camBeat;     // 止まらないカメラを拍に合わせて進める量（台本の cambeat 0〜1。fc85_camera.zs）
 
 	// 卓の LED（fc85_led.zs の FC85Led）：leddev・led・ledname の行（語を空白でつないだもの）。読むたびに parseGen を進める
 	Array<String> ledDevLines, ledLines, ledNameLines;
@@ -543,6 +544,17 @@ class FC85Cues play
 					shot.ease = e == "linear" ? FC85Shot.EASE_LINEAR : e == "in" ? FC85Shot.EASE_IN : e == "out" ? FC85Shot.EASE_OUT : FC85Shot.EASE_SMOOTH;
 				}
 				else if (v == "loop") shot.loop = true;
+				else if (v == "sweep") shot.sweep = true;
+				else if (v == "arc" && t.Size() > 2)
+				{
+					shot.arcAmp = Num(t[1]);
+					shot.arcSec = Num(t[2]);
+				}
+				else if (v == "layer")
+				{
+					shot.kind = FC85Shot.KIND_LAYER;
+					shot.layer = t.Size() > 1 ? Join(t, 1) : "auto";
+				}
 				else if (v == "free") shot.freeMove = true;
 				else if (v == "keeppitch") shot.keepPitch = true;
 				else if (v == "sway" && t.Size() > 1) shot.sway = Num(t[1]);
@@ -620,6 +632,7 @@ class FC85Cues play
 			else if (v == "ledname" && t.Size() > 3) ledNameLines.Push(Join(t, 1));
 			else if (v == "vjchan" && t.Size() > 1) FC85.VjChannel(t[1].ToInt());
 			else if (v == "vjlight" && t.Size() > 1) vjLight = Join(t, 1);
+			else if (v == "cambeat" && t.Size() > 1) camBeat = clamp(Num(t[1]), 0., 1.);
 			else if (v == "vjturn" && t.Size() > 1) vjTurn = max(t[1].ToDouble(), 1.);
 			else if (v == "face" && t.Size() > 1) { for (int i = 1; i < t.Size(); i++) faces.Push(t[i]); }
 			else if (v == "wire" && t.Size() > 3) ParseWire(t, no, s);
@@ -878,6 +891,7 @@ class FC85Cues play
 			ChapFlowStart(f, 0, h);
 			return;
 		}
+		h.vj.Reset(h);
 		chap = -1;
 		armTo = -1;
 		flow = f;
@@ -958,6 +972,7 @@ class FC85Cues play
 
 	void ChapFlowStart(FC85Flow f, int k, FC85Handler h)
 	{
+		h.vj.Reset(h);
 		bool home = GoHome(f.chapters[k], h);
 		flow = f;
 		flowPc = 0;
@@ -1028,7 +1043,6 @@ class FC85Cues play
 		armTo = -1;
 		armAuto = false;
 		chapOscBar = -1;
-		viewHold = 0;       // 章の頭で、VJ が選んだ画の型を章のものに
 		chapDone.Clear();
 		chapNext.Clear();
 		for (int i = 0; i < c.lines.Size(); i++)
@@ -1492,13 +1506,12 @@ class FC85Cues play
 	// 画の型（carts/versus の README §06「画の型」）：16 チャンネル目の CC 109（全部の席）か 114＋席（その席だけ）。
 	// 型は番号か名前、next・prev は今の型から回す。again は最後に送った型を送り直す（途中で足した席は卓の画面で
 	// 起きるので、数え直したあとに）。カートリッジは拍の頭で替える
-	// VJ が選んだ型（手順 vjview 型|next|prev|chapter）は、VIEW_HOLD 小節か次の章まで、流れの view で替えない（流れの型は覚えて
-	// おき、手を離すと戻る。カメラの手と同じ）
+	// VJ が選んだ型（手順 vjview 型|next|prev|chapter）は、手放す（vjview chapter か、卓の自動に戻すボタン）まで、流れの view で
+	// 替えない（流れの型は覚えておき、手放すと戻る。カメラの手と同じ。DR-050）。決闘のプログラムの型（roll）だけは流れに従う
 	const VIEW_COUNT = 18;     // next・prev で回る型（carts/versus の型。roll は決闘のカートリッジだけ）
-	const VIEW_HOLD = 16;
 	int viewNow[5];     // 席 0〜3 と全部（4）の、最後に送った型
 	int viewFlow;       // 流れが選んだ型（全部の席）
-	int viewHold;       // この tic まで VJ の型
+	bool viewHand;      // VJ が手で持っている
 
 	static int ViewIndex(String w)
 	{
@@ -1547,8 +1560,9 @@ class FC85Cues play
 			return;
 		}
 		int seat = seatArg.Length() ? clamp(seatArg.ToInt(), 0, 3) : -1;
-		bool held = fromFlow && level.maptime < viewHold;
-		int want = ViewStep(w, seat >= 0 ? viewNow[seat] : held ? viewFlow : viewNow[4]);
+		bool mine = fromFlow && viewHand;
+		int want = ViewStep(w, seat >= 0 ? viewNow[seat] : mine ? viewFlow : viewNow[4]);
+		bool held = mine && want < VIEW_COUNT && viewNow[4] < VIEW_COUNT;
 		if (seat < 0) viewFlow = want;
 		if (!held) SetView(want, seat);
 	}
@@ -1557,21 +1571,19 @@ class FC85Cues play
 	{
 		if (w ~== "chapter")
 		{
-			viewHold = 0;
+			viewHand = false;
 			if (viewNow[4] != viewFlow) SetView(viewFlow, -1);
 			return;
 		}
-		double bpm = FC85.ClockBpm();
-		viewHold = level.maptime + int(VIEW_HOLD * barTicks * 60. * TICRATE / (24 * (bpm > 0 ? bpm : 120.)));
+		viewHand = true;
 		SetView(ViewStep(w, viewNow[4]), -1);
 	}
 
-	// VJ の型の時間が切れたら、流れの型に戻す
-	void ViewTick(FC85Handler h)
+	// VJ が手放した：次の小節の頭で、流れの型に戻す
+	void ViewRelease(FC85Handler h)
 	{
-		if (viewHold == 0 || level.maptime < viewHold) return;
-		viewHold = 0;
-		if (viewNow[4] != viewFlow) AtBar("vjview chapter", h);
+		if (viewHand && viewNow[4] != viewFlow) AtBar("vjview chapter", h);
+		else viewHand = false;
 	}
 
 	// 外のシーケンサ（midi-seqgen の live.py の SNN）が演者の fc85 を鳴らすか（CVAR fc85_seq_ext。DR-025）
@@ -1621,7 +1633,6 @@ class FC85Cues play
 
 	void Run(FC85Handler h)
 	{
-		ViewTick(h);
 		MusicTick();
 		RunQueue(h);
 		if (!scene) return;
@@ -1833,15 +1844,12 @@ class FC85Cues play
 		{
 			let s = n ? FindShot(st.args[0]) : null;
 			if (!s) { Error(st.line, "ショットがない：" .. (n ? st.args[0] : "")); return; }
-			// VJ が手で持っている間は、流れのカメラで替えない（章の頭の bank で手を離す）
-			if (fromFlow && h.vj.Holding()) return;
-			h.director.cycle.Clear();
-			h.director.Cut(s, v == "cut" ? 0 : Opt(st.args, "blend", 0));
-			h.vj.Cutted(s, h);
+			// VJ が手で持っている間は、流れのカメラで替えない（fc85_vj.zs）
+			h.vj.FlowCut(s, v == "cut", v == "cut" ? 0 : Opt(st.args, "blend", 0), h);
 		}
 		else if (v == "bank" && n >= 1)
 		{
-			// bank 名前 [小節]：VJ の卓の枠をその組にし、小節ごとに組の中で自動で切り替える（0 か省くと切り替えない）。VJ の手を離す
+			// bank 名前 [小節]：VJ の卓の枠をその組にし、小節ごとに組の中で自動で切り替える（0 か省くと切り替えない）
 			// 小節は 4,4,2,2 のように並べると、その長さの順に切る。後ろに shuffle を付けると、枠の順でなく、みな使うまで同じ枠を
 			// 使わずに、違う役の枠へ混ぜて切る（DR-031）
 			let b = FindBank(st.args[0]);
@@ -1849,6 +1857,7 @@ class FC85Cues play
 			h.director.cycle.Clear();
 			h.vj.SetBank(b, n >= 2 ? st.args[1] : "0", n >= 3 && st.args[2] ~== "shuffle", h);
 		}
+		else if (v == "mix" && n >= 1) h.vj.MixFlow(Num(st.args[0]), n >= 2 ? Num(st.args[1]) : 0, h);   // DOOM のカメラと fc85 の画の混ぜ具合：mix 0〜1 [拍]（fc85_vj.zs）
 		else if (v == "vj" && n >= 1) h.vj.Step(st.args, h);   // VJ の値（vj quant beat、vj auto 4、vj comp 0.5 など。fc85_vj.zs）
 		else if (v == "next" && n >= 1 && st.args[0] ~== "cancel") NextCancel();
 		else if (v == "next") Next(h);                          // 次の章（音の担当の卓）
