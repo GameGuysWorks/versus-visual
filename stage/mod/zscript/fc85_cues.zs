@@ -371,10 +371,11 @@ class FC85Cues play
 			s.Split(t, " ", TOK_SKIPEMPTY);
 			String v = t[0].MakeLower();
 			int no = ln + 1;
-			// 行の頭の duo・trio：2 台だけの形・演者の fc85 のある形（CVAR fc85_duo。DR-042）のときだけ読む行
-			if ((v == "duo" || v == "trio") && t.Size() > 1)
+			// 行の頭の duo・trio：2 台だけの形・演者の fc85 のある形（CVAR fc85_duo。DR-042）のときだけ読む行。
+			// board：FPGA の板の 2 台で動いているとき（CVAR fc85_board。OI-027）だけ読む行
+			if ((v == "duo" || v == "trio" || v == "board") && t.Size() > 1)
 			{
-				if ((v == "duo") != Duo()) continue;
+				if (v == "board" ? !OnBoard() : (v == "duo") != Duo()) continue;
 				s = Clean(s.Mid(v.Length()));
 				t.Clear();
 				s.Split(t, " ", TOK_SKIPEMPTY);
@@ -1675,6 +1676,12 @@ class FC85Cues play
 	}
 
 	// ---- 2 台だけの形（CVAR fc85_duo。DR-042）：曲は A・B が自分で鳴らす。台本の、演者の fc85（席 4）への手順を読み替える
+	static bool OnBoard()
+	{
+		let b = CVar.FindCVar("fc85_board");
+		return b && b.GetBool();
+	}
+
 	static bool Duo()
 	{
 		let d = CVar.FindCVar("fc85_duo");

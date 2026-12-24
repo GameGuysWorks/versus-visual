@@ -28,7 +28,7 @@ def load(path):
                 continue
             if w[0] == "duo":
                 w = w[1:]
-            elif w[0] == "trio":
+            elif w[0] in ("trio", "board"):      # board：FPGA の板で動かすときだけの行（本体の側）
                 continue
             v = w[0].lower()
             if v == "shot" and len(w) > 1:
@@ -84,7 +84,7 @@ def midway(path, chapter, bar, out):
         rest.clear()
     for ln in lines:
         w = ln.split("#")[0].split()
-        form = w.pop(0) + " " if w and w[0] in ("duo", "trio") else ""
+        form = w.pop(0) + " " if w and w[0] in ("duo", "trio", "board") else ""
         v = w[0].lower() if w else ""
         top = bool(ln) and not ln[0].isspace()
         if v == "flow" and top:
