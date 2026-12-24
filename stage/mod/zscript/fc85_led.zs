@@ -55,6 +55,8 @@ class FC85LedDev play
 	bool rel;               // lc3：つまみを相対（回した分だけ。CC 77〜92、64 が動かない）にしてある
 	String valSent[128];    // lc3：つまみの画面に出した値の文字
 	bool daw;               // lc3：DAW モード（DAW Control・Mixer）にしてある。ボタンは押すと 127、離すと 0（FC85Vj.Input）
+	int mode, modeAt;       // lc3：今の面の型（2 が DAW Control）と、次に戻す便りを送る tic
+	bool stray;             // lc3：ほかの型に入っている（戻ったら、つまみと LED を送り直す）
 	int last[256];          // 来た値：0〜127 は CC、128〜255 はノート（−1 は来ていない）
 	int sent[128];          // LED の番地ごとに送った値（−1 は送っていない）
 	String screen;          // 画面に出した文字（lc3）
@@ -250,8 +252,13 @@ class FC85Led play
 			{
 				prev = d.last[d1];
 				d.last[d1] = d2;
-				// lc3 の面の型の知らせ（チャンネル 7 の CC 30。舞台が卓のチャンネルに置き直す）：1・2 は DAW、ほかはカスタム
-				if (d.kind == "lc3" && d1 == 30) d.daw = d2 == 1 || d2 == 2;
+				// lc3 の面の型の知らせ（チャンネル 7 の CC 30。舞台が卓のチャンネルに置き直す）：1・2 は DAW、ほかはカスタム。
+				// 卓の Mode のボタンで替わる。上演では使わないので、DAW Control に戻す（Tick。2026-12-24）
+				if (d.kind == "lc3" && d1 == 30)
+				{
+					d.daw = d2 == 1 || d2 == 2;
+					d.mode = d2;
+				}
 			}
 			else if (st == 0x90 || st == 0x80) d.last[128 + d1] = st == 0x80 ? 0 : d2;
 			else continue;
@@ -525,6 +532,23 @@ class FC85Led play
 		return String.Format("%02X", clamp(v, 0, 127));
 	}
 
+	// lc3：つまみは 2 段とも相対に（同じ手引きの「Absolute and relative encoder modes」）、つまみの名前
+	void SetupSurface(FC85LedDev d)
+	{
+		FC85.CtlOut(d.name, "B6 45 7F");
+		FC85.CtlOut(d.name, "B6 48 7F");
+		d.rel = true;
+		for (int k = 0; k < d.names.Size(); k++)
+		{
+			Array<String> nv;
+			d.names[k].Split(nv, "|");
+			if (nv.Size() < 2) continue;
+			FC85.CtlOut(d.name, "F0 00 20 29 02 16 04 " .. Hex(nv[0].ToInt()) .. " 61 F7");   // 名前と文字の値の 2 行
+			FC85.CtlOut(d.name, "F0 00 20 29 02 16 06 " .. Hex(nv[0].ToInt()) .. " 00 " .. Ascii(nv[1]) .. " F7");
+			d.valSent[clamp(nv[0].ToInt(), 0, 127)] = "";
+		}
+	}
+
 	void Tick(FC85Handler h)
 	{
 		if (cueGen != h.cues.parseGen) Setup(h.cues);
@@ -551,22 +575,30 @@ class FC85Led play
 					// 割り当てで MIDI の口に出る。Launch Control 3 programmer's reference の「The surface in DAW mode」）
 					FC85.CtlOut(d.name, "9F 0C 7F");
 					FC85.CtlOut(d.name, "B6 1E 02");
-					// つまみは 2 段とも相対に（同じ手引きの「Absolute and relative encoder modes」）
-					FC85.CtlOut(d.name, "B6 45 7F");
-					FC85.CtlOut(d.name, "B6 48 7F");
-					d.rel = true;
-					d.daw = true;
 					FC85.CtlOutBye(d.name, "9F 0C 00");   // 舞台を終えるとき戻す
-					for (int k = 0; k < d.names.Size(); k++)
-					{
-						Array<String> nv;
-						d.names[k].Split(nv, "|");
-						if (nv.Size() < 2) continue;
-						FC85.CtlOut(d.name, "F0 00 20 29 02 16 04 " .. Hex(nv[0].ToInt()) .. " 61 F7");   // 名前と文字の値の 2 行
-						FC85.CtlOut(d.name, "F0 00 20 29 02 16 06 " .. Hex(nv[0].ToInt()) .. " 00 " .. Ascii(nv[1]) .. " F7");
-						d.valSent[clamp(nv[0].ToInt(), 0, 127)] = "";
-					}
+					d.daw = true;
+					d.mode = 2;
+					d.stray = false;
+					SetupSurface(d);
 				}
+			}
+			if (d.kind == "lc3" && d.mode != 2)
+			{
+				// 卓の Mode のボタンでほかの型に入った：戻ったと知らせが来るまで、0.5 秒ごとに DAW Control に戻す
+				if (!d.stray) Console.Printf("fc85: VJ の卓が別のモード（%d）に入ったので、戻す", d.mode);
+				if (!d.stray || level.maptime >= d.modeAt)
+				{
+					FC85.CtlOut(d.name, "B6 1E 02");
+					d.modeAt = level.maptime + 18;
+				}
+				d.stray = true;
+				continue;
+			}
+			if (d.stray)
+			{
+				d.stray = false;
+				d.Reset();
+				SetupSurface(d);
 			}
 			String batch = "";
 			for (int k = 0; k < defs.Size(); k++)

@@ -591,9 +591,9 @@ class FC85Vj play
 			}
 			else Console.Printf(TEXTCOLOR_RED .. "fc85: VJ の卓の動作が読めない：%s", cues.vjAction[i]);
 		}
-		// 割り当てのない口：番号を 1 度だけ知らせる（Page・Track などの番号を本物の卓で確かめる）。CC 30 は面の型の知らせ
+		// 割り当てのない口：番号を 1 度だけ知らせる（Page・Track などの番号を本物の卓で確かめる）。CC 30・31 は面の型の知らせ
 		int key = st << 8 | d1;
-		if (!known && d2 > 0 && !(st == 0xB0 && d1 == 30) && (st == 0xB0 || st == 0x90) && strange.Find(key) == strange.Size())
+		if (!known && d2 > 0 && !(st == 0xB0 && (d1 == 30 || d1 == 31)) && (st == 0xB0 || st == 0x90) && strange.Find(key) == strange.Size())
 		{
 			strange.Push(key);
 			h.perf.lastNote = String.Format("VJ の卓：割り当てのない %s %d", st == 0x90 ? "ノート" : "CC", d1);
