@@ -1,7 +1,7 @@
 {
  "project": "visual",
  "base": {
-  "ingame-emulation": "2f60bd1550cf088cd57be5ff3d9c1999c456c60f"
+  "ingame-emulation": "766938d273b1b7feccf251c6d3a003f0b34087c8"
  },
  "note": "写したファイルの元の版（ingame-emulation の tools/split.py が書く。手で直さない）",
  "files": {
@@ -63,7 +63,7 @@
   "stage/mod/fc85cues-vs.txt": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/fc85cues-vs.txt",
-   "sha256": "f7b54043904983d415b25774e216212ed2550bac0a65ee928b99f69ab2d7acbb"
+   "sha256": "953c4a054f148b80a2e870c78612d2c0232d1f85b5c9aa97846e669c4e6918c0"
   },
   "stage/mod/fc85cues.txt": {
    "repo": "ingame-emulation",
@@ -888,7 +888,7 @@
   "stage/mod/zscript/fc85_cues.zs": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/zscript/fc85_cues.zs",
-   "sha256": "de818249407beb12b5a6ba36be5993f2fe928546ec66c76abdf53442f8b7ce45"
+   "sha256": "75967c4824cf57b0ffb3ecc134c670378374ff95e149fae3587a28e159fcdda6"
   },
   "stage/mod/zscript/fc85_feed.zs": {
    "repo": "ingame-emulation",
@@ -928,12 +928,12 @@
   "stage/mod/zscript/fc85_viz.zs": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/zscript/fc85_viz.zs",
-   "sha256": "1961bed9b97c867b372a9460e885fa671da9068c5f1102cd42749196f9f3a376"
+   "sha256": "746e97a0bc2d051837440b7fc8b061c93dca2f5f5df60e496e6bed813df3ebc2"
   },
   "stage/mod/zscript/fc85_vj.zs": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/zscript/fc85_vj.zs",
-   "sha256": "b7dc182d58cfd8c3017b249b4d421c7cf6840ab34661113a7231fcda3a57c5ae"
+   "sha256": "3c730e36cec4baaba5a55f0d85fa6f24ccbb3926c17061e5b756f5513eda3d6a"
   }
  }
 }

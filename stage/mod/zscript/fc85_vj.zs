@@ -24,11 +24,12 @@
 //   white            画面を白く光らせる（すぐ消える）
 //   zero             この卓のつまみを全部 0 に戻す（混ぜ具合のほか。相対のつまみだけ。DR-053）
 // 番号の後ろに @面 を書いた割り当ては、その面のときだけ（台本の face 名前…。手順 vjface next で替える）。面のない割り当てはいつも。
-//   値の名前 下 上 [log]   つまみの 0〜127 を 下〜上 に（log は比で）。章の自動の値の上に重ねる：
+//   値の名前 下 上 [log|sq]   つまみの 0〜127 を 下〜上 に（log は比で、sq は 2 乗で：始めを細かく）。章の自動の値の上に重ねる：
 //                    fov（画角に掛ける。寄りの微調整）、speed（カメラの動きの速さに掛ける）、blend（カメラの間を飛ぶ拍）、
 //                    beatmix（混ぜ具合を拍で振る。拍の頭で fc85、次の拍までに DOOM へ）、comp（画面の崩れ。章の comp と大きい方）、
 //                    vizsize・wobble（音の球の大きさと歪みに掛ける）、flash（拍の頭の白い光）、light（vjlight の群の明かりに
-//                    掛ける）、noise・jitter・tear・roll・hum・chroma（画面の崩れの 6 つを、音によらず直に足す。roll は流れる速さ）
+//                    掛ける）、画面の崩れの名前（noise・jitter・tear・roll・hum・chroma・color・cable・buzz。
+//                    音によらず直に足す。roll は 1 秒に流れる画面の数）
 // ボタンはノートの音の強さが 0 でないとき（CC は 64 を越えたとき）、つまみは CC の値が来るたびに。つまみは絶対値で送る
 // （Launch Control 3 のカスタムモード）ので、章の値を奪わず上に重ねる（つまみの位置と値がいつも合う）。
 // 台本の vjturn 倍（既定 1）を 1 より大きくすると、つまみを相対に読む：来た値の差に倍を掛けて自分の値に積む（Launch Control 3
@@ -83,7 +84,7 @@ class FC85Vj play
 
 	// 重ねる値
 	double fov, speed, blendBeats, comp, vizSize, wobble, flash, light;
-	double cDirect[6];      // 画面の崩れの直の値（noise・jitter・tear・roll・hum・chroma）
+	double cDirect[FC85Comp.NVALS]; // 画面の崩れの直の値（並びは FC85Comp.Find）
 	double knob[128];       // vjturn で積んだつまみの値（0〜127）
 	bool knobSeen[128];
 	Array<int> pickNow;     // vj の割り当てごとの、pick の今の区切り
@@ -506,7 +507,7 @@ class FC85Vj play
 		h.director.vjSpeed = speed;
 		h.director.camBeat = h.cues.camBeat;
 		h.comp.vjAmt = comp;
-		for (int k = 0; k < 6; k++) h.comp.vjDirect[k] = cDirect[k];
+		for (int k = 0; k < FC85Comp.NVALS; k++) h.comp.vjDirect[k] = cDirect[k];
 		h.viz.vjSize = vizSize;
 		h.viz.vjWobble = wobble;
 		double env = 0;
@@ -554,8 +555,8 @@ class FC85Vj play
 		if (flash > 0.01) fx = fx .. String.Format(" 光 %.2f", flash);
 		if (abs(vizSize - 1) > 0.01) fx = fx .. String.Format(" 球×%.1f", vizSize);
 		if (abs(wobble - 1) > 0.01) fx = fx .. String.Format(" 歪み×%.1f", wobble);
-		static const String cj[] = { "ノイズ", "揺れ", "裂け", "流れ", "うなり", "色ずれ" };
-		for (int k = 0; k < 6; k++) if (cDirect[k] > 0.005) fx = fx .. String.Format(" %s %.2f", cj[k], cDirect[k]);
+		static const String cj[] = { "ノイズ", "揺れ", "裂け", "縦流れ", "ハム", "色相", "色ずれ", "反射", "うなり" };
+		for (int k = 0; k < FC85Comp.NVALS; k++) if (cDirect[k] > 0.005) fx = fx .. String.Format(" %s %.2f", cj[k], cDirect[k]);
 		if (fx.Length()) s = s .. "  効果" .. fx;
 		status = s;
 	}
@@ -640,6 +641,7 @@ class FC85Vj play
 			{
 				double lo = t[1].ToDouble(), hi = t[2].ToDouble();
 				double u = dv / 127.;
+				if (t.Size() > 3 && t[3] ~== "sq") u *= u;
 				double val = t.Size() > 3 && t[3] ~== "log" && lo > 0 && hi > 0 ? lo * (hi / lo) ** u : lo + (hi - lo) * u;
 				if (!SetValue(v, val)) Console.Printf(TEXTCOLOR_RED .. "fc85: VJ の値の名前が読めない：%s", v);
 			}
@@ -668,14 +670,9 @@ class FC85Vj play
 		else if (v == "light") light = max(val, 0.);
 		else
 		{
-			static const String cn[] = { "noise", "jitter", "tear", "roll", "hum", "chroma" };
-			for (int k = 0; k < 6; k++)
-				if (v == cn[k])
-				{
-					cDirect[k] = max(val, 0.);
-					return true;
-				}
-			return false;
+			int k = FC85Comp.Find(v);
+			if (k < 0) return false;
+			cDirect[k] = max(val, 0.);
 		}
 		return true;
 	}

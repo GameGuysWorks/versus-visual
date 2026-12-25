@@ -702,7 +702,7 @@ class FC85Cues play
 			else if ((v == "oscmap" || v == "compmap") && t.Size() > 4)
 		{
 			// oscmap /宛名 特徴 [番号|型] 下 上（fc85_viz.zs の FC85OscOut。番号は band の帯、型は pat のベンドの型）
-			// compmap 名前 特徴 [番号] 下 上（画面の後処理の値。名前は noise jitter tear roll hum chroma。FC85Comp）
+			// compmap 名前 特徴 [番号] 下 上（画面の後処理の値。名前は noise jitter tear roll hum chroma color cable buzz。FC85Comp）
 			let m = new("FC85OscMap");
 			m.kind = v == "compmap" ? 1 : 0;
 			m.addr = t[1];

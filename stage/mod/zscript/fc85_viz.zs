@@ -312,24 +312,33 @@ class FC85OscOut play
 	}
 }
 
-// 画面のコンポジットの映像信号：台本の compmap 名前 特徴 [番号] 下 上 の行で、値（noise・jitter・tear・roll・hum・chroma）を
+// 画面のコンポジットの映像信号：台本の compmap 名前 特徴 [番号] 下 上 の行で、値（noise・jitter・tear・roll・hum・chroma・color・cable・buzz）を
 // 音と崩れから決める（同じ名前の行は足す）。客席に見せる画では、値を部屋（Godot）へ渡し、部屋の側が画面の全部を回路の計算
 // （CompositeSim）に通す（trials/godot/demo/comp_sim.gd。値と回路の対応もそこ。DR-044）。roll は 1 秒に流れる画面の数（受像機の
 // 垂直の発振が画より速い分）。部屋がなければ、質感だけの近似 fc85comp（GLDEFS、shaders/fc85comp.fp）を DOOM の画に重ねる
-// （同期の崩れ jitter・tear・roll は、回路の計算がないので出ない）。
+// （同期の崩れ jitter・tear・roll と color・cable は、回路の計算がないので出ない。buzz は帯だけ）。
 // 台本の手順 comp on|off [秒] で出し入れする（掛かり amount を秒をかけて変える）。comp base 掛かり [名前=値 …] は、いつも薄く
 // 乗せておく分（DR-032）：off の間もこの掛かりと値は残り、on の間は、名前ごとに音と崩れの値と大きい方を使う（崩れの強さは
 // 変わらない）
 class FC85Comp play
 {
 	const SHADER = "fc85comp";
+	const NVALS = 9;
 	bool enabled;
 	double amtFrom, amtTo;
 	int amtT0, amtTics;
 	double baseAmt, baseDots;   // いつも乗せておく分
-	double baseVals[6];
+	double baseVals[NVALS];
 	double vjAmt;      // VJ の卓の崩れ（台本の comp と大きい方。fc85_vj.zs）
-	double vjDirect[6]; // VJ の卓が音によらず直に足す崩れ（noise・jitter・tear・roll・hum・chroma。fc85_vj.zs）
+	double vjDirect[NVALS]; // VJ の卓が音によらず直に足す崩れ（並びは Find。fc85_vj.zs）
+
+	// 値の名前の番号（部屋の側の回路の値との対応は trials/godot/demo/comp_sim.gd の頭）。なければ -1
+	static int Find(String name)
+	{
+		static const String names[] = { "noise", "jitter", "tear", "roll", "hum", "chroma", "color", "cable", "buzz" };
+		for (int k = 0; k < NVALS; k++) if (name ~== names[k]) return k;
+		return -1;
+	}
 
 	void Init()
 	{
@@ -345,10 +354,9 @@ class FC85Comp play
 		amtTics = max(int(sec * TICRATE + 0.5), 0);
 	}
 
-	// comp base 掛かり [noise= jitter= tear= roll= hum= chroma= dots=]（名前を省くと、前の値のまま掛かりだけ）
+	// comp base 掛かり [値の名前= … dots=]（名前を省くと、前の値のまま掛かりだけ）
 	void Base(Array<String> a)
 	{
-		static const String names[] = { "noise", "jitter", "tear", "roll", "hum", "chroma" };
 		baseAmt = a.Size() > 1 ? clamp(a[1].ToDouble(), 0., 1.) : 0;
 		for (int i = 2; i < a.Size(); i++)
 		{
@@ -357,7 +365,8 @@ class FC85Comp play
 			String k = a[i].Left(e);
 			double v = a[i].Mid(e + 1).ToDouble();
 			if (k ~== "dots") baseDots = v;
-			for (int j = 0; j < 6; j++) if (k ~== names[j]) baseVals[j] = v;
+			int j = Find(k);
+			if (j >= 0) baseVals[j] = v;
 		}
 	}
 
@@ -372,33 +381,32 @@ class FC85Comp play
 	{
 		double hit = max(AmtAt(level.maptime), vjAmt);     // 音と崩れの分の掛かり
 		double amt = max(hit, baseAmt);
-		for (int k = 0; k < 6; k++) amt = max(amt, min(vjDirect[k], 1.)); // VJ が直に足したら、その分は掛かる
+		for (int k = 0; k < NVALS; k++) amt = max(amt, min(vjDirect[k], 1.)); // VJ が直に足したら、その分は掛かる
 		if (amt <= 0.001)
 		{
-			FC85.RoomComp(0, 0, 0, 0, 0, 0, 0, 0);
+			FC85.RoomComp(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 			Enable(false);
 			return;
 		}
-		static const String names[] = { "noise", "jitter", "tear", "roll", "hum", "chroma" };
-		double vals[6];
-		for (int k = 0; k < 6; k++) vals[k] = 0;
+		double vals[NVALS];
+		for (int k = 0; k < NVALS; k++) vals[k] = 0;
 		for (int i = 0; i < cues.oscMaps.Size(); i++)
 		{
 			let m = cues.oscMaps[i];
 			if (m.kind != 1) continue;
-			for (int k = 0; k < 6; k++)
-				if (m.addr ~== names[k]) vals[k] += m.lo + (m.hi - m.lo) * clamp(feat.Feature(m, cues, perf), 0., 1.);
+			int k = Find(m.addr);
+			if (k >= 0) vals[k] += m.lo + (m.hi - m.lo) * clamp(feat.Feature(m, cues, perf), 0., 1.);
 		}
-		for (int k = 0; k < 6; k++) vals[k] = max(vals[k] * hit / amt, baseVals[k]) + vjDirect[k];
-		for (int k = 0; k < 6; k++) vals[k] = clamp(vals[k], 0., k == 3 ? 8. : k == 1 ? 2. : 1.);
+		for (int k = 0; k < NVALS; k++) vals[k] = max(vals[k] * hit / amt, baseVals[k]) + vjDirect[k];
+		for (int k = 0; k < NVALS; k++) vals[k] = clamp(vals[k], 0., k == 3 ? 8. : k == 1 ? 2. : 1.);
 		double dots = clamp(baseDots, 0., 1.);
 		// 部屋（Godot）が画面を出していれば、部屋の側が画面の全部を回路に通す（DR-040・DR-044）。DOOM の側では掛けない
-		bool there = FC85.RoomComp(amt, vals[0], vals[1], vals[2], vals[3], vals[4], vals[5], dots);
+		bool there = FC85.RoomComp(amt, vals[0], vals[1], vals[2], vals[3], vals[4], vals[5], dots, vals[6], vals[7], vals[8]);
 		Enable(!there);
 		if (there) return;
 		PPShader.SetUniform1f(SHADER, "amount", amt);
 		PPShader.SetUniform1f(SHADER, "noise", vals[0]);
-		PPShader.SetUniform1f(SHADER, "hum", vals[4]);
+		PPShader.SetUniform1f(SHADER, "hum", max(vals[4], vals[8]));
 		PPShader.SetUniform1f(SHADER, "chroma", vals[5]);
 		PPShader.SetUniform1f(SHADER, "dots", dots);
 	}

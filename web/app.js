@@ -9,7 +9,7 @@ const run = (s) => send({ t: 'do', s });
 const ROLE = ['引き', '二人', 'A の側', 'B の側', 'fc85 の A の画', 'fc85 の B の画', '2 台の画', '見せ物'];
 const WIRE = { acid: '配色を飛ばす', sand: '色の砂に', magenta: '赤紫に', cyan: '青緑に', wash: '色を飛ばす', unravel: '絵をほどく', kana: 'カナに', kanji: '漢字に', split: '横に割る', pour: '縦に流す' };
 const KNOB = { mix: ['DOOM ⇄ fc85', 'purple'], beatmix: ['拍で混ぜる', 'purple'], speed: ['カメラの速さ', 'sky'], fov: ['寄り（微調整）', 'sky'], blend: ['切り替えを混ぜる', 'sky'], flash: ['拍の光', 'purple'],
-  tear: ['画面の裂け', 'amber'], noise: ['砂嵐', 'amber'], hum: ['うなり', 'amber'], comp: ['崩れ', 'amber'], vizsize: ['球の大きさ', 'teal'], wobble: ['球の歪み', 'teal'],
+  tear: ['画面の裂け', 'amber'], noise: ['砂嵐', 'amber'], hum: ['うなり', 'amber'], comp: ['崩れ', 'amber'], color: ['色ずれ', 'amber'], cable: ['反射', 'amber'], roll: ['縦流れ', 'amber'], buzz: ['うなり', 'amber'], vizsize: ['球の大きさ', 'teal'], wobble: ['球の歪み', 'teal'],
   hue: ['色を回す', 'red'], slide: ['横へずらす', 'red'], shake: ['絵を揺らす', 'red'], glyph: ['字の線', 'red'], howlpic: ['音を絵に', 'red'], tapgate: ['叩く刻み', 'red'], taptail: ['叩いた余韻', 'red'] };
 const VIEW = { desk: '卓', bars: '柱', ring: '輪', stripe: '縞', scope: '波', grid: '升', type: '字', wire: '線', echo: '残像', zoom: '拡大', road: '走る道', duel: '対決', rally: '打ち合い', dive: '潜る', drive: '走る', clash: 'ぶつかる', range: '荒れ地', tape: '録音の機械' };
 
