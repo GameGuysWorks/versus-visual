@@ -1,7 +1,7 @@
 {
  "project": "visual",
  "base": {
-  "ingame-emulation": "0c217333b9badee33c1a3dfa9c4890749d190818"
+  "ingame-emulation": "9fc2f2c1390d16ad6d9c15995658a42da75005d7"
  },
  "note": "写したファイルの元の版（ingame-emulation の tools/split.py が書く。手で直さない）",
  "files": {
@@ -353,12 +353,12 @@
   "stage/mod/models/fc85/fc85.obj": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/models/fc85/fc85.obj",
-   "sha256": "3778dcbf90d0c08a083e79a15c3b8d5464685aacd3c2eee64b2e419af8ef096f"
+   "sha256": "7194fa44ae1306f2c3c364eb5e292c1859c5544a61ed6b0ee31f1a3f6ce6f6ca"
   },
   "stage/mod/models/fc85/fc85.png": {
    "repo": "ingame-emulation",
    "src": "trials/uzdoom/mod/models/fc85/fc85.png",
-   "sha256": "c2d649c2510df5141815af8fa1a59d1908f563cabaeec5ae7a4fa35885f1c059"
+   "sha256": "ebab6a364e2b6ed209e1e16575ab1d4413b63e6a09e8d69422a2c1601e5a143c"
   },
   "stage/mod/models/ictube/ictube.obj": {
    "repo": "ingame-emulation",
