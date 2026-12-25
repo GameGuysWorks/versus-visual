@@ -41,6 +41,9 @@
 //         view 型          fc85 の画がその型なら明るく（色2 があれば色2 で）、小節の頭を待つ間は点滅
 //         viewchap         fc85 の画が章のままなら明るく、VJ が替えている間は薄く
 //         hand             カメラか場面を手で持っていれば色2、すべて自動なら色 1（どちらも明るく。色で手と自動がわかる）
+//         mix              VJ の混ぜ具合のつまみ：今の値で明るく、手で持つ間は色2
+//         viz              VJ の音の球のつまみ：球が出ていれば値で明るく、出ていなければ消す（回しても何も起きない）
+//         knobs            VJ の卓のつまみのどれかが 0 でなければ明るく、みな 0 なら消す（全部戻すボタン）
 //         slot 枠          VJ のカメラの組の枠（1〜8）：組にない枠は消し、今の枠は色2 で明るく（手で持つ間は色3）、待っている
 //                          枠は点滅、ほかは薄く
 //   ledname 名前 番号 文字…
@@ -203,6 +206,7 @@ class FC85Led play
 			if (cues.vjNum[i] != num || (cues.vjStatus[i] & 0xFF) != 0xB0) continue;
 			Array<String> w;
 			cues.vjAction[i].Split(w, " ", TOK_SKIPEMPTY);
+			if (w.Size() > 0 && (w[0] ~== "vizsize" || w[0] ~== "wobble") && !h.viz.shown) return "NO SPHERE";
 			if (w.Size() < 2 || !(w[0] ~== "dial")) break;
 			let dl = cues.FindDial(w[1]);
 			if (!dl) break;
@@ -482,6 +486,9 @@ class FC85Led play
 		}
 		if (m == "viewchap") return h.cues.viewHand ? 1 : e.alt.Length() ? 13 : 3;
 		if (m == "hand") return h.vj.hand || h.cues.viewHand ? 13 : 3;
+		if (m == "mix") return ValueLevel(int(h.vj.knob[e.num])) + (h.vj.hand ? 10 : 0);
+		if (m == "viz") return h.viz.shown ? ValueLevel(int(h.vj.knob[e.num])) : 0;
+		if (m == "knobs") return h.vj.AnyKnob(h.cues) ? 3 : 0;
 		if (m == "slot")
 		{
 			let vj = h.vj;
@@ -645,7 +652,7 @@ class FC85Led play
 		}
 		String b = vj.slot >= 0 && vj.slot < 8 ? String.Format("CAM %d %s", vj.slot + 1, roles[vj.slot]) : "CAM -";
 		let cs = vj.Current(h);
-		String c = (vj.hand ? "HAND " : "AUTO ") .. (cs ? cs.name : "-");
+		String c = (vj.hand ? "HAND " : h.cues.viewHand ? "SCN HAND " : "AUTO ") .. (cs ? cs.name : "-");   // SCN HAND は場面だけ手で持っている
 		String s = a .. "|" .. b .. "|" .. c;
 		if (s == d.screen) return;
 		d.screen = s;

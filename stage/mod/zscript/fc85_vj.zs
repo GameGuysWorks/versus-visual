@@ -12,7 +12,7 @@
 // 替えない（混ぜる fc85 の画も）。小節がたっても、章が変わっても戻らない。画の型（場面）を選んだら、画の型も同じ（fc85_cues.zs の viewHand）。
 //
 // VJ の卓のチャンネル（台本の vjchan、CVAR fc85_vj_channel）の便りを、台本の vj の割り当てで動作にする（FC85Play.Tick が分ける）：
-//   slot 番号        カメラの組（台本の bank）の枠 1〜8 を出す（手になる）。替えるのは刻み（quant。既定はすぐ）
+//   slot 番号        カメラの組（台本の bank）の枠 1〜8 を出す（手になる）。替えるのは刻み（quant。既定はすぐ）。next・prev は今の枠の隣
 //   hand             手と自動を行き来する。自動から手へは、今の画のまま止めて持つ。手から自動へは、次の小節の頭から自動が切る
 //   release          自動に戻す
 //   mix 0 1          つまみ：混ぜ具合（手になる）。相対のつまみなら、今の混ぜ具合から動く（跳ばない）
@@ -22,6 +22,7 @@
 //   dial 名前        つまみの線（台本の dial）
 //   shift 面         押している間、その面にする（Launch Control 3 の Shift）
 //   white            画面を白く光らせる（すぐ消える）
+//   zero             この卓のつまみを全部 0 に戻す（混ぜ具合のほか。相対のつまみだけ。DR-053）
 // 番号の後ろに @面 を書いた割り当ては、その面のときだけ（台本の face 名前…。手順 vjface next で替える）。面のない割り当てはいつも。
 //   値の名前 下 上 [log]   つまみの 0〜127 を 下〜上 に（log は比で）。章の自動の値の上に重ねる：
 //                    fov（画角に掛ける。寄りの微調整）、speed（カメラの動きの速さに掛ける）、blend（カメラの間を飛ぶ拍）、
@@ -33,7 +34,7 @@
 // 台本の vjturn 倍（既定 1）を 1 より大きくすると、つまみを相対に読む：来た値の差に倍を掛けて自分の値に積む（Launch Control 3
 // のつまみは細かく、1 回しで 0〜127 の 1/3 ほどしか進まないので、少し回して大きく効かせる）。
 // 台本の手順 vj 項目 値 でも同じ値を決められる（vj quant now|beat|bar、vj auto chapter|off|小節、vj return 小節|never、
-// vj slot 番号、vj src a|b|both|next|prev（混ぜる fc85 の画）、vj hand on|off、vj release、vj mix 値、vj 値の名前 値）。流れが混ぜ具合を決めるのは手順 mix 値 [拍]。
+// vj slot 番号|next|prev、vj zero、vj src a|b|both|next|prev（混ぜる fc85 の画）、vj hand on|off、vj release、vj mix 値、vj 値の名前 値）。流れが混ぜ具合を決めるのは手順 mix 値 [拍]。
 
 class FC85Bank play
 {
@@ -324,6 +325,58 @@ class FC85Vj play
 		if (at <= t) DoPending(h);
 	}
 
+	// 組の隣の枠へ（手順 vj slot next|prev、卓の Track ◀ ▶。DR-053）。ないショットは飛ばす
+	void StepSlot(int dir, FC85Handler h)
+	{
+		if (!bank) return;
+		int n = bank.shots.Size();
+		int k = pend ? pendSlot : slot;
+		if (k < 0) k = dir > 0 ? -1 : 0;
+		for (int i = 0; i < n; i++)
+		{
+			k = (k + dir + n) % n;
+			if (!h.cues.FindShot(bank.shots[k])) continue;
+			PressSlot(k, h);
+			return;
+		}
+	}
+
+	// この卓のつまみか（混ぜ具合のほか。混ぜ具合は手と自動のボタンで戻る）
+	static bool IsKnob(int i, FC85Cues cues)
+	{
+		return (cues.vjStatus[i] & 0xFFF) == 0xB0 && !(cues.vjAction[i].Left(4) ~== "mix ");
+	}
+
+	// つまみのどれかが 0 でない（卓の LED が、戻す物があるかを見せる）
+	bool AnyKnob(FC85Cues cues)
+	{
+		for (int i = 0; i < cues.vjAction.Size(); i++) if (IsKnob(i, cues) && knob[cues.vjNum[i]] >= 0.5) return true;
+		return false;
+	}
+
+	// 手順 vj zero：この卓のつまみを全部 0 に戻す（DR-053）。つまみは相対なので、戻した所からそのまま回せる
+	void Zero(FC85Handler h)
+	{
+		let cues = h.cues;
+		for (int i = 0; i < cues.vjAction.Size(); i++)
+		{
+			if (!IsKnob(i, cues)) continue;
+			Array<String> t;
+			cues.vjAction[i].Split(t, " ", TOK_SKIPEMPTY);
+			knob[cues.vjNum[i]] = 0;
+			if (t.Size() > 1 && t[0] ~== "dial")
+			{
+				// 画に出る線を戻すだけでは、fc85 の画を前に出さない（FC85Bends.Turn を通さない）
+				let d = cues.FindDial(t[1]);
+				if (!d) continue;
+				d.raw = d.anchor = 0;
+				d.dirty = true;
+			}
+			else if (t.Size() > 2) SetValue(t[0].MakeLower(), t[1].ToDouble());
+		}
+		Console.Printf("fc85: VJ つまみを全部戻した");
+	}
+
 	void DoPending(FC85Handler h)
 	{
 		Show(pend, BlendSec(), FADE_HAND, h);
@@ -566,6 +619,7 @@ class FC85Vj play
 			else if (v == "dial") { if (t.Size() > 1) h.bends.Turn(t[1], dv / 127., h, d1); }
 			else if (v == "shift") h.bends.shiftFace = press && t.Size() > 1 ? t[1] : "";
 			else if (v == "white") { if (press) white = 1; }
+			else if (v == "zero") { if (press) Zero(h); }
 			else if (v == "pick")
 			{
 				if (st != 0xB0) continue;
@@ -639,7 +693,12 @@ class FC85Vj play
 			if (ab > 0) nextAuto = NextGrid(Ticks(), ab * h.cues.barTicks);
 		}
 		else if (k == "return") returnBars = w == "never" ? -1 : max(w.ToDouble(), 0.);
-		else if (k == "slot" && a.Size() > 1) PressSlot(a[1].ToInt() - 1, h);
+		else if (k == "slot" && a.Size() > 1)
+		{
+			if (w == "next" || w == "prev") StepSlot(w == "next" ? 1 : -1, h);
+			else PressSlot(w.ToInt() - 1, h);
+		}
+		else if (k == "zero") Zero(h);
 		else if (k == "release") Release(h);
 		else if (k == "hand") { if (w == "off") Release(h); else if (w == "on") Take(h); else Toggle(h); }
 		else if (k == "src" && a.Size() > 1)
